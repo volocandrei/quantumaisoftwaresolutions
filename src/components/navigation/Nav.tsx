@@ -187,7 +187,7 @@ export default function Nav({
               data-dock-item
               onClick={onToggleTheme}
               aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
-              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              title={theme === "dark" ? t.lightMode : t.darkMode}
             >
               {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>

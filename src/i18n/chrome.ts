@@ -36,6 +36,8 @@ const en = {
   menu: "Menu",
   switchToLight: "Switch to light mode",
   switchToDark: "Switch to dark mode",
+  lightMode: "Light mode",
+  darkMode: "Dark mode",
 
   servicesRegion: "Services",
   alsoLabel: "Also",
@@ -103,6 +105,8 @@ const de: typeof en = {
   menu: "Menü",
   switchToLight: "Zu hellem Modus wechseln",
   switchToDark: "Zu dunklem Modus wechseln",
+  lightMode: "Heller Modus",
+  darkMode: "Dunkler Modus",
 
   servicesRegion: "Leistungen",
   alsoLabel: "Außerdem",
@@ -156,6 +160,8 @@ const fr: typeof en = {
   menu: "Menu",
   switchToLight: "Passer en mode clair",
   switchToDark: "Passer en mode sombre",
+  lightMode: "Mode clair",
+  darkMode: "Mode sombre",
 
   servicesRegion: "Services",
   alsoLabel: "Également",
