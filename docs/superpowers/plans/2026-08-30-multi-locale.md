@@ -778,7 +778,7 @@ grep -c 'hreflang' dist/services/index.html
 grep -o 'hreflang="x-default" href="[^"]*"' dist/services/index.html
 ```
 
-Expected: a non-zero `/de/` count; 4 hreflang links on the English page; `x-default` pointing at the unprefixed URL.
+Expected: a non-zero `/de/` count; **3** hreflang links on the English page — `en`, `de` and `x-default`, which is what `liveAlternates` returns for two live locales; `x-default` pointing at the unprefixed URL. (The page carries a fourth `rel="alternate"` link, the RSS feed, but it has no `hreflang` attribute and the grep above does not count it.)
 
 **Then set `de` back to `"draft"`, rebuild, and confirm the three checks in Step 6 pass again.** Do not commit with German live.
 
