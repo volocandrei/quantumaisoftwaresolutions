@@ -15,6 +15,7 @@ import {
   localeFromPath,
   localePath,
   stripLocale,
+  switchTargets,
 } from "../lib/locale";
 import { allRoutes } from "../lib/routes";
 import { ACTIVE_LOCALE } from "../lib/activeLocale";
@@ -265,5 +266,32 @@ describe("what a crawler is offered", () => {
     const one = indexableRoutes(allRoutes(), ["en"]).length;
     const two = indexableRoutes(allRoutes(), ["en", "de"]).length;
     expect(two).toBe(one * 2);
+  });
+});
+
+describe("the language switcher", () => {
+  it("offers nothing while one locale is live", () => {
+    // A switcher with one entry is a control that cannot do anything. It also
+    // must not hint at a locale that is deliberately unpublished.
+    expect(switchTargets("/work", "en", ["en"])).toEqual([]);
+  });
+
+  it("offers the other live locales, at the same page", () => {
+    expect(switchTargets("/work", "en", ["en", "de"])).toEqual([
+      { locale: "de", path: "/de/work" },
+    ]);
+  });
+
+  it("never offers the page you are already on", () => {
+    expect(
+      switchTargets("/de/work", "de", ["en", "de"]).map((s) => s.locale),
+    ).toEqual(["en"]);
+  });
+
+  it("takes a prefixed path without doubling the prefix", () => {
+    expect(switchTargets("/de/work", "de", ["en", "de", "fr"])).toEqual([
+      { locale: "en", path: "/work" },
+      { locale: "fr", path: "/fr/work" },
+    ]);
   });
 });

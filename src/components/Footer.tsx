@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FOOTER_NAV, LEGAL_NAV, SOCIAL } from "../data/company";
 import { navLabel, t } from "../i18n/chrome";
 import { SITE } from "../lib/useSeo";
+import LocaleSwitch from "./navigation/LocaleSwitch";
 import { Arrow, Chip } from "./system/Primitives";
 
 /**
@@ -97,6 +98,7 @@ export default function Footer() {
               </Link>
             ))}
           </div>
+          <LocaleSwitch />
           <span className="micro">{t.commandHint}</span>
         </div>
       </div>

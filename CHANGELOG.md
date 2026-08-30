@@ -71,6 +71,60 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reason: there is no honest way to illustrate a specific argument with abstract
   artwork, and seventeen attempts would each imply something they do not contain.
 
+- **German and French now exist, at `/de` and `/fr`, and both ship as drafts.**
+  English stays where it is, unprefixed, rather than moving to `/en`. Sixty-seven
+  routes are already canonical somewhere — in `sitemap.xml`, in `feed.xml`, in
+  `llms.txt`, in sixty-five Open Graph cards named after their own paths — and
+  whatever has begun to index them would have to start over if the address
+  changed under it. A redirect can carry a link across; it cannot carry back the
+  indexing that would be spent re-establishing pages that were already fine. So
+  the default locale is the site exactly as it stands, and the other two are
+  added beside it.
+
+  Whether a locale is real is one field: `LOCALE_STATUS` in `src/lib/locale.ts`.
+  German and French are `draft` — prerendered and reachable by a direct URL, but
+  `noindex`, absent from the sitemap, the feed and `llms.txt`, and never named in
+  an `hreflang` block. That last part is the property the whole plan is built
+  around: with `en` as the only live locale, `liveAlternates` returns nothing,
+  and the head emitted for every one of the sixty-seven existing pages is byte-
+  identical to what it was before any of this landed. The infrastructure could
+  ship weeks ahead of the translated content without asking a single already-
+  ranking page to risk anything.
+
+  The locale itself is the router's `basename`, fixed once when the document is
+  created, which is what lets every existing `<Link to="/services">` resolve
+  inside the current locale without being touched — eighty-nine call sites
+  across eighteen files, none of them rewritten. It is also why the language
+  switcher in the footer renders anchors rather than `<Link>`s: changing locale
+  means fetching a different prerendered file, one that already has its own
+  `<html lang>` and its own canonical baked in, and a client-side navigation
+  would only rebuild the page the visitor is trying to leave. The switcher
+  itself renders nothing while one locale is live — an entry that reloads the
+  page you are already on is a control that does nothing, and offering a draft
+  locale would let a visitor discover an unpublished translation on their own.
+
+  Everything a visitor sees around the content — the nav, the footer, the
+  enquiry form's labels and its status messages — is translated through a chrome
+  dictionary in `src/i18n/chrome.ts`. Deliberately not the content itself: the
+  twenty-four service names, the seventeen articles, the FAQ, stay in
+  `src/data/` and stay English until that layer is translated by someone
+  writing rather than mapping. A German visitor today gets German furniture
+  around an English catalogue, which is what a partially launched locale
+  honestly is — and it is only ever seen by someone who typed the URL, since a
+  draft locale is invisible to every crawler.
+
+  Four strings stay English regardless of locale, all in `Contact.tsx`, all of
+  them dead code until a contact endpoint is configured: the `unreachable` and
+  `unconfigured` status paragraphs, the notice shown when the form has no
+  destination wired up, and the message a real, configured endpoint would show
+  on a failed submission. Translating unreachable code buys nothing and costs a
+  review of German copy nobody can currently trigger.
+
+  `/de/nonexistent` returns the English 404 shell, not a German one. A static
+  host serves one root `404.html`; a direct hit on an unknown address gets that
+  file, and the router only renders the localised `NotFound` after it hydrates.
+  Giving each locale its own 404 page is not something this plan does.
+
 ### Fixed
 
 - **The opener plate stopped jumping the network queue.** It shipped with

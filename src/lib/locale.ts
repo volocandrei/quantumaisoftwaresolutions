@@ -236,3 +236,24 @@ export function indexableRoutes<
 
   return out;
 }
+
+/**
+ * Where the language switcher can send somebody, from where they are.
+ *
+ * Excludes the current locale, because an entry that reloads the same page is
+ * a control that does nothing, and excludes draft locales, because a switcher
+ * is the one place a visitor could otherwise discover an unpublished
+ * translation and conclude the site is half-built.
+ */
+export function switchTargets(
+  path: string,
+  current: Locale,
+  live: readonly Locale[] = LIVE_LOCALES,
+): { locale: Locale; path: string }[] {
+  if (live.length < 2) return [];
+
+  const bare = stripLocale(path);
+  return live
+    .filter((l) => l !== current)
+    .map((l) => ({ locale: l, path: localePath(bare, l) }));
+}
