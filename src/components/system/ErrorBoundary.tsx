@@ -1,6 +1,10 @@
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 
+import { t } from "../../i18n/chrome";
+import { ACTIVE_LOCALE } from "../../lib/activeLocale";
+import { localePath } from "../../lib/locale";
+
 /**
  * THE ERROR BOUNDARY
  *
@@ -102,16 +106,13 @@ export default class ErrorBoundary extends Component<Props, State> {
         <div className="hero__label">
           <span className="chip">
             <span className="chip__dot" />
-            Unhandled error
+            {t.errorChip}
           </span>
         </div>
 
-        <h1 className="t-xl">Something in this page failed.</h1>
+        <h1 className="t-xl">{t.errorHeading}</h1>
 
-        <p className="lede">
-          Not your fault, and not something you can work around by trying again
-          in the same place. The rest of the site is unaffected.
-        </p>
+        <p className="lede">{t.errorLede}</p>
 
         <div className="actions">
           {/*
@@ -120,19 +121,30 @@ export default class ErrorBoundary extends Component<Props, State> {
             an error it may itself have caused is how a boundary ends up
             catching the same error twice. A full document load is guaranteed
             to work.
+
+            That full load is also the one place in the app where a basename
+            does not apply for us: React Router only rewrites <Link>/navigate
+            targets, and these are plain <a> tags, so the locale prefix has to
+            be attached by hand with localePath. Skip it and a German visitor
+            whose page throws at /de/services lands on the English homepage —
+            the exact failure the basename design exists to prevent, on the
+            one screen that cannot rely on it.
           */}
-          <a className="btn chroma btn--chromatic" href="/">
-            Back to the start
+          <a
+            className="btn chroma btn--chromatic"
+            href={localePath("/", ACTIVE_LOCALE)}
+          >
+            {t.errorBackToStart}
           </a>
-          <a className="btn btn--quiet" href="/contact">
-            Tell us what you were doing
+          <a
+            className="btn btn--quiet"
+            href={localePath("/contact", ACTIVE_LOCALE)}
+          >
+            {t.errorTellUs}
           </a>
         </div>
 
-        <p className="errpage__note">
-          If this keeps happening, the last thing you clicked is the useful
-          detail — we can find the rest from that.
-        </p>
+        <p className="errpage__note">{t.errorNote}</p>
       </section>
     );
   }
