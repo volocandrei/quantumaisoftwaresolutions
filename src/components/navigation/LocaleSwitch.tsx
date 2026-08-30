@@ -1,7 +1,12 @@
 import { useLocation } from "react-router-dom";
 
 import { ACTIVE_LOCALE } from "../../lib/activeLocale";
-import { LOCALE_NAMES, localePath, switchTargets } from "../../lib/locale";
+import {
+  LOCALE_NAMES,
+  LOCALE_TAGS,
+  localePath,
+  switchTargets,
+} from "../../lib/locale";
 
 /**
  * THE LANGUAGE SWITCHER
@@ -39,7 +44,13 @@ export default function LocaleSwitch() {
           key={target.locale}
           className="micro localeswitch__link"
           href={target.path}
-          hrefLang={target.locale}
+          // LOCALE_TAGS, not the Locale code directly — they agree today, but
+          // src/lib/locale.ts keeps them as separate maps precisely because
+          // they will diverge the moment a region is added (de-AT, fr-CH…).
+          // Reading the map here rather than the bare code is what makes that
+          // future change a one-line edit to locale.ts instead of a second
+          // hunt through every hrefLang call site.
+          hrefLang={LOCALE_TAGS[target.locale]}
           lang={target.locale}
         >
           {LOCALE_NAMES[target.locale]}
