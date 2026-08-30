@@ -43,6 +43,7 @@ import { dirname, join } from "node:path";
 import { ALIASES, allRoutes, STATIC_SEO } from "../src/lib/routes.ts";
 import { INSIGHTS } from "../src/data/knowledge.ts";
 import { cardName } from "./lib/og-name.mjs";
+import { crumbsFor, segmentOf } from "./lib/segments.mjs";
 import {
   DEFAULT_LOCALE,
   LIVE_LOCALES,
@@ -53,7 +54,6 @@ import {
   isLive,
   liveAlternates,
   localePath,
-  stripLocale,
 } from "../src/lib/locale.ts";
 import {
   CONTACT_IS_PLACEHOLDER,
@@ -81,55 +81,7 @@ function ld(value) {
   return JSON.stringify(value).replaceAll("</", "<\\/");
 }
 
-/**
- * Human-readable crumbs for a path.
- *
- * Derived from the URL rather than maintained by hand, so it cannot drift from
- * the route table. Segment titles come from STATIC_SEO where a page exists at
- * that level — `/technology` and `/ai` both do — and fall back to a
- * de-slugified label where one does not.
- *
- * A single-segment path gets no breadcrumb at all: a two-item trail of
- * "Home > About" is markup for no information.
- *
- * The path walked for segment titles is always the bare, unlocalised one —
- * `STATIC_SEO` is keyed on bare paths, so walking a `/de`-prefixed path would
- * miss every lookup and de-slugify the locale segment itself into a crumb
- * reading "De". Only each `item.url` is localised, via `canonicalUrl`, so the
- * trail's names and its URLs agree with the rest of this page's own `url` and
- * `WebPage` entry without corrupting either.
- */
-function crumbsFor(path, title, locale) {
-  if (path === "/") return null;
-
-  const segments = path.split("/").filter(Boolean);
-  if (segments.length < 2) return null;
-
-  const items = [{ name: SITE.short, url: canonicalUrl("/", locale) }];
-  let walked = "";
-
-  for (const [i, segment] of segments.entries()) {
-    walked += `/${segment}`;
-    const last = i === segments.length - 1;
-    items.push({
-      name: last
-        ? title
-        : (STATIC_SEO[walked]?.title ??
-          segment.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())),
-      url: canonicalUrl(walked, locale),
-    });
-  }
-
-  return {
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
-}
+// crumbsFor lives in ./lib/segments.mjs now — see src/__tests__/segments.test.ts.
 
 function headFor(path, seo, locale) {
   const url = canonicalUrl(path, locale);
@@ -473,16 +425,7 @@ const SEGMENT_ORDER = [
   ["contact", "Contact"],
 ];
 
-/*
- * `indexableRoutes` hands back paths with a locale prefix attached — /de/services
- * next to /services. A locale prefix is not a topic, so it has to come off before
- * segmenting or every German page piles into one catch-all "de" group instead of
- * sitting inside Services, Technology and the rest next to their English twins.
- */
-function segmentOf(path) {
-  const bare = stripLocale(path);
-  return bare === "/" ? "" : bare.split("/")[1];
-}
+// segmentOf lives in ./lib/segments.mjs now — see src/__tests__/segments.test.ts.
 
 function buildLlmsTxt(entries) {
   const bySegment = new Map();
