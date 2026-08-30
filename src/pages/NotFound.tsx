@@ -2,6 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 
 import { Arrow, Chip, Mask } from "../components/system/Primitives";
 import { navLabel, t } from "../i18n/chrome";
+import { ACTIVE_LOCALE } from "../lib/activeLocale";
+import { localePath } from "../lib/locale";
 import { useSeo } from "../lib/useSeo";
 import { STATIC_SEO } from "../lib/routes";
 
@@ -15,6 +17,7 @@ import { STATIC_SEO } from "../lib/routes";
  */
 export default function NotFound() {
   const { pathname } = useLocation();
+  const requested = localePath(pathname, ACTIVE_LOCALE);
 
   useSeo(STATIC_SEO["/404"]);
 
@@ -31,7 +34,7 @@ export default function NotFound() {
       <p className="lede">{t.notFoundLede}</p>
 
       <pre className="trace" data-reveal="rise">
-        {`${t.notFoundTraceResolve} ${pathname}
+        {`${t.notFoundTraceResolve} ${requested}
   → ${t.notFoundTraceNoMatch}
   → ${t.notFoundTraceFallback}
 `}
