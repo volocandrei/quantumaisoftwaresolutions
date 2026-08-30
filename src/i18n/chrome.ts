@@ -55,8 +55,10 @@ const en = {
   notFoundHeading: "System not found.",
   notFoundLede:
     "That route does not resolve. The link may be old, or the address may have a typo in it.",
+  notFoundTraceResolve: "resolve",
   notFoundTraceNoMatch: "route table: no match",
   notFoundTraceFallback: "fallback: 404",
+  notFoundTraceHint: "hint",
   notFoundHint: "press ⌘K to search every page, service and article",
   returnToStart: "Return to start",
 
@@ -124,8 +126,10 @@ const de: typeof en = {
   notFoundHeading: "System nicht gefunden.",
   notFoundLede:
     "Diese Adresse führt nirgendwohin. Der Link ist möglicherweise veraltet, oder die Adresse enthält einen Tippfehler.",
+  notFoundTraceResolve: "auflösen",
   notFoundTraceNoMatch: "Routentabelle: kein Treffer",
   notFoundTraceFallback: "Fallback: 404",
+  notFoundTraceHint: "Hinweis",
   notFoundHint:
     "⌘K drücken, um alle Seiten, Leistungen und Artikel zu durchsuchen",
   returnToStart: "Zurück zum Anfang",
@@ -179,8 +183,10 @@ const fr: typeof en = {
   notFoundHeading: "Système introuvable.",
   notFoundLede:
     "Cette adresse ne mène nulle part. Le lien est peut-être ancien, ou l'adresse contient une faute de frappe.",
+  notFoundTraceResolve: "résoudre",
   notFoundTraceNoMatch: "table de routage : aucune correspondance",
   notFoundTraceFallback: "repli : 404",
+  notFoundTraceHint: "astuce",
   notFoundHint:
     "appuyez sur ⌘K pour chercher dans toutes les pages, services et articles",
   returnToStart: "Retour à l'accueil",

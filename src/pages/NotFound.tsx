@@ -31,11 +31,11 @@ export default function NotFound() {
       <p className="lede">{t.notFoundLede}</p>
 
       <pre className="trace" data-reveal="rise">
-        {`resolve ${pathname}
+        {`${t.notFoundTraceResolve} ${pathname}
   → ${t.notFoundTraceNoMatch}
   → ${t.notFoundTraceFallback}
 `}
-        <b>hint</b>
+        <b>{t.notFoundTraceHint}</b>
         {`  ${t.notFoundHint}`}
       </pre>
 
