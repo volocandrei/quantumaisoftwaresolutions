@@ -1155,7 +1155,7 @@ The one place a visitor writes rather than reads, and the one place an untransla
 
 - [ ] **Step 1: Add the `form` section to `en` in `src/i18n/chrome.ts`**
 
-Insert before the closing `} as const;`:
+Insert as the last field of the `en` object, before its closing `};` and the comment explaining why there is no `as const`:
 
 ```ts
   form: {
@@ -1275,6 +1275,8 @@ Add `import { t } from "../i18n/chrome";` and replace the nine message literals 
 ```ts
   if (e.intents.length === 0) errors.intents = t.form.errIntentsEmpty;
 ```
+
+**Change the nine validation messages and nothing else in this file.** In particular, leave the `line("Name", …)`, `line("Company", …)`, `line("Email", …)`, `line("Interested in", …)`, `line("Budget", …)` and `line("Timeline", …)` labels that compose the enquiry email exactly as they are. They are read by whoever answers the enquiry, not by the visitor who sent it — a German label there translates the message for the wrong audience — and `src/__tests__/enquiry.test.ts` asserts on them directly, so changing them breaks the suite.
 
 Do **not** touch `ENQUIRY_INTENTS`, `BUDGETS`, `TIMELINES` or the allow-list they feed. Those values are submitted in the enquiry and are what a saved draft is validated against on restore; translating them would discard the draft of anyone who switched language, and would send an enquiry nobody at this end can group.
 

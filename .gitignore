@@ -94,3 +94,6 @@ desktop.ini
 .tmp/
 
 .vercel
+
+# SDD scratch — per-plan workspace, not part of the build.
+.superpowers/
