@@ -8,6 +8,7 @@ import {
   servicesInGroup,
 } from "../../data/services";
 import type { ServiceGroupId } from "../../data/services";
+import { t } from "../../i18n/chrome";
 import { enquiryHref, intentsForGroups } from "../../lib/enquiry";
 import { useTypeGate, useTypewriter } from "../../lib/useTypewriter";
 import { Arrow } from "./Primitives";
@@ -145,7 +146,7 @@ export default function Intake() {
       <div className="intake__grid">
         <div className="intake__lead" ref={leadRef}>
           <div className="eyebrow">
-            <p className="meta meta--signal">Before you write anything</p>
+            <p className="meta meta--signal">{t.form.beforeYouWriteAnything}</p>
           </div>
 
           {/* The finished sentence for assistive technology, the animating one
@@ -209,9 +210,9 @@ export default function Intake() {
 
         <div className="intake__choose">
           <p className="intake__ask" id="intake-ask">
-            Which stages does it touch?
+            {t.form.whichStages}
           </p>
-          <p className="intake__hint">Select all that apply.</p>
+          <p className="intake__hint">{t.form.selectAllThatApply}</p>
 
           <div
             className="intake__pills"
@@ -244,15 +245,15 @@ export default function Intake() {
               height comes from the content rather than from a magic number
               that goes wrong the moment the copy changes. */}
           <div className="intake__swap" data-open={open} aria-live="polite">
-            <p className="intake__empty">
-              Nothing selected yet — pick a stage above.
-            </p>
+            <p className="intake__empty">{t.form.intakeEmpty}</p>
 
             <div className="intake__banner" inert={!open}>
               {shown && (
                 <div className="intake__ready">
                   <p className="intake__readytext">
-                    <span className="meta meta--signal">Carrying forward</span>
+                    <span className="meta meta--signal">
+                      {t.form.carryingForward}
+                    </span>
                     <span className="intake__readynames">
                       {shown.names.join(", ")}
                     </span>
@@ -267,7 +268,7 @@ export default function Intake() {
                     to={shown.href}
                     className="btn chroma btn--chromatic btn--sm intake__go"
                   >
-                    Let&apos;s go
+                    {t.form.letsGo}
                     <Arrow />
                   </Link>
                 </div>

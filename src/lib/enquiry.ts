@@ -1,4 +1,5 @@
 import type { ServiceGroupId } from "../data/services";
+import { t } from "../i18n/chrome";
 import { FORM_ENABLED, SITE } from "./site";
 
 /**
@@ -79,31 +80,29 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validateEnquiry(e: Enquiry): EnquiryErrors {
   const errors: EnquiryErrors = {};
 
-  if (e.intents.length === 0) errors.intents = "Pick at least one.";
-  if (e.intents.length > LIMITS.intents)
-    errors.intents = "That is everything we do. Narrow it down.";
+  if (e.intents.length === 0) errors.intents = t.form.errIntentsEmpty;
+  if (e.intents.length > LIMITS.intents) errors.intents = t.form.errIntentsAll;
 
   const name = e.name.trim();
-  if (!name) errors.name = "Tell us who you are.";
-  else if (name.length > LIMITS.name)
-    errors.name = "That is longer than a name.";
+  if (!name) errors.name = t.form.errNameEmpty;
+  else if (name.length > LIMITS.name) errors.name = t.form.errNameLong;
 
   if (e.company.trim().length > LIMITS.company) {
-    errors.company = "Shorten this to the company name.";
+    errors.company = t.form.errCompanyLong;
   }
 
   const email = e.email.trim();
   if (!email) {
-    errors.email = "We need somewhere to reply.";
+    errors.email = t.form.errEmailEmpty;
   } else if (email.length > LIMITS.email) {
-    errors.email = "That address is too long to be real.";
+    errors.email = t.form.errEmailLong;
   } else if (!EMAIL_SHAPE.test(email)) {
-    errors.email = "That address is missing something.";
+    errors.email = t.form.errEmailShape;
   }
 
   const detail = e.detail.trim();
   if (detail.length < 20) {
-    errors.detail = "A sentence or two about the data, at minimum.";
+    errors.detail = t.form.errDetailShort;
   } else if (detail.length > LIMITS.detail) {
     errors.detail = `Keep it under ${LIMITS.detail.toLocaleString()} characters — we will ask for the rest.`;
   }

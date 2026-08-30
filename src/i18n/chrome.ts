@@ -87,6 +87,70 @@ const en = {
     Studio: "Studio",
     Company: "Company",
   } as Record<string, string>,
+
+  /**
+   * The enquiry form — src/pages/Contact.tsx and src/components/system/
+   * Intake.tsx (the homepage stage selector that hands off to it).
+   *
+   * What is NOT here: ENQUIRY_INTENTS, BUDGETS and TIMELINES in
+   * src/lib/enquiry.ts. Those values are submitted in the enquiry itself and
+   * are what a saved draft is re-validated against on restore — translating
+   * them would discard the draft of anyone who switched language mid-enquiry,
+   * and would send an enquiry nobody at this end can group. They, and the
+   * intent buttons that render them, stay canonical English. So does the
+   * honeypot's "Website" label: aria-hidden, out of the tab order, and named
+   * for what a bot expects to find, not a visitor.
+   *
+   * Also not here, deliberately, for now: the `unreachable` and `unconfigured`
+   * status paragraphs and the unconfigured-endpoint notice in Contact.tsx, and
+   * the mailto-fallback variant of the `failed` message. All four only render
+   * once a contact address is configured (or, for the mailto variant, once it
+   * is not a placeholder) — see CONTACT_IS_PLACEHOLDER in src/lib/site.ts —
+   * which today is never. Translating a message about an inbox that does not
+   * exist yet is work that may never be read.
+   */
+  form: {
+    intentsLabel: "Select everything that applies",
+    name: "Name",
+    company: "Company",
+    email: "Email",
+    budget: "Budget range",
+    timeline: "Timeline",
+    detail: "What does your data look like?",
+    selectPlaceholder: "Select",
+    submit: "Send enquiry",
+    submitByEmail: "Email this enquiry",
+    sending: "Sending",
+    sent: "Sent. We reply within two working days, from an engineer.",
+    failed:
+      "That did not send. Your answers are still in the form above — try again in a moment.",
+    beforeYouWrite: "Before you write",
+    beforeYouWriteAnything: "Before you write anything",
+    carryingForward: "Carrying forward",
+    whichStages: "Which stages does it touch?",
+    selectAllThatApply: "Select all that apply.",
+
+    errIntentsEmpty: "Pick at least one.",
+    errIntentsAll: "That is everything we do. Narrow it down.",
+    errNameEmpty: "Tell us who you are.",
+    errNameLong: "That is longer than a name.",
+    errCompanyLong: "Shorten this to the company name.",
+    errEmailEmpty: "We need somewhere to reply.",
+    errEmailLong: "That address is too long to be real.",
+    errEmailShape: "That address is missing something.",
+    errDetailShort: "A sentence or two about the data, at minimum.",
+
+    /*
+     * Beyond the strings above (which the plan enumerated), found on the
+     * sweep of Intake.tsx: two more visitor-facing UI strings that are
+     * plainly chrome by the same test — read or acted on, naming nothing
+     * about the company's offering — and were simply not on the original
+     * list. Translated here rather than left, unlike the four paragraphs
+     * noted above, because these render today, on every visit.
+     */
+    intakeEmpty: "Nothing selected yet — pick a stage above.",
+    letsGo: "Let's go",
+  },
 };
 // NOT `as const`. It is the obvious thing to write here and it inverts the
 // whole mechanism: with it, `skipToContent` has the type "Skip to content"
@@ -150,6 +214,41 @@ const de: typeof en = {
     Studio: "Studio",
     Company: "Unternehmen",
   },
+
+  form: {
+    intentsLabel: "Wählen Sie alles aus, was zutrifft",
+    name: "Name",
+    company: "Unternehmen",
+    email: "E-Mail",
+    budget: "Budgetrahmen",
+    timeline: "Zeitrahmen",
+    detail: "Wie sehen Ihre Daten aus?",
+    selectPlaceholder: "Bitte wählen",
+    submit: "Anfrage senden",
+    submitByEmail: "Anfrage per E-Mail senden",
+    sending: "Wird gesendet",
+    sent: "Gesendet. Wir antworten innerhalb von zwei Werktagen, von einem Ingenieur.",
+    failed:
+      "Das wurde nicht gesendet. Ihre Angaben stehen noch im Formular — versuchen Sie es gleich noch einmal.",
+    beforeYouWrite: "Bevor Sie schreiben",
+    beforeYouWriteAnything: "Bevor Sie etwas schreiben",
+    carryingForward: "Wird übernommen",
+    whichStages: "Welche Phasen betrifft es?",
+    selectAllThatApply: "Mehrfachauswahl möglich.",
+
+    errIntentsEmpty: "Wählen Sie mindestens eines aus.",
+    errIntentsAll: "Das ist alles, was wir tun. Grenzen Sie es ein.",
+    errNameEmpty: "Sagen Sie uns, wer Sie sind.",
+    errNameLong: "Das ist länger als ein Name.",
+    errCompanyLong: "Kürzen Sie dies auf den Firmennamen.",
+    errEmailEmpty: "Wir brauchen eine Adresse für die Antwort.",
+    errEmailLong: "Diese Adresse ist zu lang, um echt zu sein.",
+    errEmailShape: "Dieser Adresse fehlt etwas.",
+    errDetailShort: "Mindestens ein, zwei Sätze über die Daten.",
+
+    intakeEmpty: "Noch nichts ausgewählt — wählen Sie oben eine Phase aus.",
+    letsGo: "Los geht's",
+  },
 };
 
 const fr: typeof en = {
@@ -206,6 +305,42 @@ const fr: typeof en = {
     Build: "Développement",
     Studio: "Studio",
     Company: "Entreprise",
+  },
+
+  form: {
+    intentsLabel: "Sélectionnez tout ce qui s'applique",
+    name: "Nom",
+    company: "Entreprise",
+    email: "E-mail",
+    budget: "Budget",
+    timeline: "Délai",
+    detail: "À quoi ressemblent vos données ?",
+    selectPlaceholder: "Choisir",
+    submit: "Envoyer la demande",
+    submitByEmail: "Envoyer cette demande par e-mail",
+    sending: "Envoi en cours",
+    sent: "Envoyé. Nous répondons sous deux jours ouvrés, par un ingénieur.",
+    failed:
+      "L'envoi a échoué. Vos réponses sont toujours dans le formulaire — réessayez dans un instant.",
+    beforeYouWrite: "Avant d'écrire",
+    beforeYouWriteAnything: "Avant d'écrire quoi que ce soit",
+    carryingForward: "Repris",
+    whichStages: "Quelles étapes sont concernées ?",
+    selectAllThatApply: "Plusieurs choix possibles.",
+
+    errIntentsEmpty: "Choisissez-en au moins un.",
+    errIntentsAll: "C'est tout ce que nous faisons. Précisez.",
+    errNameEmpty: "Dites-nous qui vous êtes.",
+    errNameLong: "C'est plus long qu'un nom.",
+    errCompanyLong: "Réduisez ceci au nom de l'entreprise.",
+    errEmailEmpty: "Il nous faut une adresse pour répondre.",
+    errEmailLong: "Cette adresse est trop longue pour être réelle.",
+    errEmailShape: "Il manque quelque chose à cette adresse.",
+    errDetailShort: "Une ou deux phrases sur les données, au minimum.",
+
+    intakeEmpty:
+      "Rien n'est encore sélectionné — choisissez une étape ci-dessus.",
+    letsGo: "Allons-y",
   },
 };
 
