@@ -67,6 +67,21 @@ export const LOCALE_TAGS: Record<Locale, string> = {
   fr: "fr",
 };
 
+/**
+ * The `og:locale` value for each locale.
+ *
+ * Separate from LOCALE_TAGS because the two answer different questions. Open
+ * Graph wants language_TERRITORY and treats the territory as a rendering hint;
+ * hreflang wants a bare tag, where a territory would be a claim that this page
+ * is for Germany and would leave Austria and Switzerland without an alternate.
+ * Writing `de_DE` here costs nothing and `de-DE` there would cost coverage.
+ */
+export const OG_LOCALES: Record<Locale, string> = {
+  en: "en_GB",
+  de: "de_DE",
+  fr: "fr_FR",
+};
+
 const PREFIX_RE = new RegExp(`^/(${PREFIXED_LOCALES.join("|")})(?=/|$)`);
 
 export function isLocale(value: string): value is Locale {
@@ -124,6 +139,72 @@ export function alternates(path: string): { hreflang: string; path: string }[] {
   const bare = stripLocale(path);
   return [
     ...LOCALES.map((l) => ({
+      hreflang: LOCALE_TAGS[l],
+      path: localePath(bare, l),
+    })),
+    { hreflang: "x-default", path: localePath(bare, DEFAULT_LOCALE) },
+  ];
+}
+
+/* --- The launch gate ------------------------------------------------------ */
+
+/**
+ * Whether a locale is published.
+ *
+ * The infrastructure for German and French is complete before their content
+ * is. A page that renders English prose under /de is fine for a visitor who
+ * asked for it and wrong to hand a crawler: it is duplicate content, and an
+ * hreflang pointing at it promises a translation that does not exist. Both
+ * failure modes land on the pages that are already ranking.
+ *
+ * So the pages are built and served, and nothing crawler-facing mentions them
+ * until this says otherwise. Launching a locale is this one field.
+ */
+export const LOCALE_STATUS: Record<Locale, "live" | "draft"> = {
+  en: "live",
+  de: "draft",
+  fr: "draft",
+};
+
+export const LIVE_LOCALES: readonly Locale[] = LOCALES.filter(
+  (l) => LOCALE_STATUS[l] === "live",
+);
+
+export function isLive(locale: Locale): boolean {
+  return LOCALE_STATUS[locale] === "live";
+}
+
+/**
+ * The router prefix for a locale, or nothing for the unprefixed default.
+ *
+ * Passed straight to <BrowserRouter basename>, which is what makes every
+ * existing <Link to="/x"> resolve inside the current locale without being
+ * touched.
+ */
+export function basenameFor(locale: Locale): string | undefined {
+  return locale === DEFAULT_LOCALE ? undefined : `/${locale}`;
+}
+
+/**
+ * The alternates that may actually be published, for the `hreflang` block.
+ *
+ * Empty below two live locales, and that emptiness is the point: a set of one
+ * says nothing a canonical does not already say, and emitting it would change
+ * the head of every existing page for no gain.
+ *
+ * `live` is a parameter rather than a direct read of LIVE_LOCALES so the
+ * behaviour can be tested at every stage of a launch without a test that
+ * starts failing on the day German ships.
+ */
+export function liveAlternates(
+  path: string,
+  live: readonly Locale[] = LIVE_LOCALES,
+): { hreflang: string; path: string }[] {
+  if (live.length < 2) return [];
+
+  const bare = stripLocale(path);
+  return [
+    ...live.map((l) => ({
       hreflang: LOCALE_TAGS[l],
       path: localePath(bare, l),
     })),

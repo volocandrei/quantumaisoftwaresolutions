@@ -2,8 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_LOCALE,
+  LIVE_LOCALES,
+  LOCALE_STATUS,
+  LOCALE_TAGS,
   LOCALES,
+  OG_LOCALES,
   alternates,
+  basenameFor,
+  isLive,
+  liveAlternates,
   localeFromPath,
   localePath,
   stripLocale,
@@ -115,5 +122,84 @@ describe("hreflang alternates", () => {
   it("returns absolute-looking paths for the home page in each locale", () => {
     const alts = alternates("/");
     expect(alts.map((a) => a.path)).toEqual(["/", "/de", "/fr", "/"]);
+  });
+});
+
+describe("the launch gate", () => {
+  it("keeps english live, always", () => {
+    // Everything unprefixed is served as the default locale, including 404s.
+    // A draft default locale would mean a site with no live pages at all.
+    expect(LOCALE_STATUS[DEFAULT_LOCALE]).toBe("live");
+    expect(LIVE_LOCALES).toContain(DEFAULT_LOCALE);
+    expect(isLive(DEFAULT_LOCALE)).toBe(true);
+  });
+
+  it("derives LIVE_LOCALES from LOCALE_STATUS and nothing else", () => {
+    for (const l of LOCALES) {
+      expect(LIVE_LOCALES.includes(l)).toBe(LOCALE_STATUS[l] === "live");
+    }
+  });
+
+  it("emits no alternates at all while one locale is live", () => {
+    // THE PROPERTY THIS WHOLE CHANGE IS BUILT AROUND. With one live locale the
+    // head is byte-identical to the head shipped before any of this existed,
+    // which is what protects sixty-seven already-indexed pages.
+    expect(liveAlternates("/services", ["en"])).toEqual([]);
+    expect(liveAlternates("/", ["en"])).toEqual([]);
+  });
+
+  it("emits a full set once a second locale goes live", () => {
+    const alts = liveAlternates("/work", ["en", "de"]);
+    expect(alts).toEqual([
+      { hreflang: "en", path: "/work" },
+      { hreflang: "de", path: "/de/work" },
+      { hreflang: "x-default", path: "/work" },
+    ]);
+  });
+
+  it("omits a draft locale from a live set", () => {
+    const alts = liveAlternates("/de/work", ["en", "de"]);
+    expect(alts.map((a) => a.hreflang)).not.toContain("fr");
+  });
+
+  it("answers the same for a page asked in any locale", () => {
+    // A German page and its English twin must advertise the identical set, or
+    // a crawler treats the relationship as unconfirmed.
+    const live = ["en", "de"] as const;
+    expect(liveAlternates("/de/work", live)).toEqual(
+      liveAlternates("/work", live),
+    );
+  });
+});
+
+describe("open graph locales", () => {
+  it("covers every locale, as does the hreflang map", () => {
+    // Adding a locale to LOCALES without adding it to both maps ships a page
+    // with an empty og:locale and an empty hreflang. tsc catches a missing key
+    // in a Record; it does not catch an empty string put there to satisfy it.
+    for (const l of LOCALES) {
+      expect(OG_LOCALES[l]).toBeTruthy();
+      expect(LOCALE_TAGS[l]).toBeTruthy();
+    }
+  });
+
+  it("uses the underscored territory form open graph expects", () => {
+    // og:locale is language_TERRITORY; hreflang is a bare tag. Two questions,
+    // two maps — LOCALE_TAGS must not be reused here.
+    for (const l of LOCALES)
+      expect(OG_LOCALES[l]).toMatch(/^[a-z]{2}_[A-Z]{2}$/);
+  });
+});
+
+describe("router basename", () => {
+  it("gives the default locale no basename", () => {
+    // undefined, not "/" — React Router treats a "/" basename as a no-op too,
+    // but undefined is what says "this locale has no prefix" out loud.
+    expect(basenameFor("en")).toBeUndefined();
+  });
+
+  it("gives a prefixed locale its prefix", () => {
+    expect(basenameFor("de")).toBe("/de");
+    expect(basenameFor("fr")).toBe("/fr");
   });
 });
