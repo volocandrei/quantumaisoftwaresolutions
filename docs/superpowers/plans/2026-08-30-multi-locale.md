@@ -20,7 +20,7 @@
 - **The no-op property:** while `en` is the only live locale, the emitted HTML for the sixty-seven existing routes must be byte-identical to what is emitted today. No `hreflang`, no `x-default`, no new sitemap entries, no changed canonical.
 - **Copy rules for all German and French strings:** no invented facts, no marketing filler ("cutting-edge", "leverage", "revolutionary"). Formal register in German (`Sie`, not `du`). Every string is site furniture — never a service name, article title or company claim.
 - **Enquiry values are never translated.** `ENQUIRY_INTENTS`, `BUDGETS` and `TIMELINES` in `src/lib/enquiry.ts` are submitted in the enquiry and validated against an allow-list that saved drafts are read back through.
-- **Formatting:** `npm run format` (Prettier) and `npm run lint` (oxlint) must pass. Comments are English, and follow the existing house style — explain *why*, not *what*.
+- **Formatting:** `npm run format` (Prettier) and `npm run lint` (oxlint) must pass. Comments are English, and follow the existing house style — explain _why_, not _what_.
 
 ---
 
@@ -29,10 +29,12 @@
 Adds the launch switch and the two derived maps the rest of the plan reads. Pure additions to a module that already exists and is already tested; nothing consumes them yet.
 
 **Files:**
+
 - Modify: `src/lib/locale.ts` (append after `alternates`, and add `OG_LOCALES` beside `LOCALE_TAGS` around line 66)
 - Test: `src/__tests__/locale.test.ts` (append new `describe` blocks)
 
 **Interfaces:**
+
 - Consumes: `LOCALES`, `Locale`, `DEFAULT_LOCALE`, `LOCALE_TAGS`, `alternates` — all existing exports of `src/lib/locale.ts`.
 - Produces:
   - `LOCALE_STATUS: Record<Locale, "live" | "draft">`
@@ -108,7 +110,8 @@ describe("open graph locales", () => {
   it("uses the underscored territory form open graph expects", () => {
     // og:locale is language_TERRITORY; hreflang is a bare tag. Two questions,
     // two maps — LOCALE_TAGS must not be reused here.
-    for (const l of LOCALES) expect(OG_LOCALES[l]).toMatch(/^[a-z]{2}_[A-Z]{2}$/);
+    for (const l of LOCALES)
+      expect(OG_LOCALES[l]).toMatch(/^[a-z]{2}_[A-Z]{2}$/);
   });
 });
 
@@ -215,7 +218,10 @@ export function liveAlternates(
 
   const bare = stripLocale(path);
   return [
-    ...live.map((l) => ({ hreflang: LOCALE_TAGS[l], path: localePath(bare, l) })),
+    ...live.map((l) => ({
+      hreflang: LOCALE_TAGS[l],
+      path: localePath(bare, l),
+    })),
     { hreflang: "x-default", path: localePath(bare, DEFAULT_LOCALE) },
   ];
 }
@@ -243,11 +249,13 @@ git commit -m "feat(i18n): add the locale launch gate"
 Makes `/de/anything` route. After this task the German URL space works end to end in the browser, rendering English content, with every existing link staying inside the locale.
 
 **Files:**
+
 - Create: `src/lib/activeLocale.ts`
 - Modify: `src/main.tsx:52-58` (the `<BrowserRouter>` element)
 - Test: `src/__tests__/locale.test.ts` (append one `describe`)
 
 **Interfaces:**
+
 - Consumes: `localeFromPath`, `DEFAULT_LOCALE`, `basenameFor`, `Locale` from `src/lib/locale.ts` (Task 1).
 - Produces: `ACTIVE_LOCALE: Locale` from `src/lib/activeLocale.ts` — read by `useSeo` (Task 3), the chrome dictionary (Task 6) and the switcher (Task 8).
 
@@ -350,11 +358,13 @@ git commit -m "feat(i18n): route /de and /fr through the router basename"
 `useSeo` currently builds the canonical from `useLocation().pathname`, which under a basename excludes the prefix — so `/de/services` would claim `/services` as its canonical and point every German page at its English twin. This fixes that and adds `<html lang>` and the `hreflang` links.
 
 **Files:**
+
 - Modify: `src/lib/site.ts` (append `canonicalUrl`)
 - Modify: `src/lib/useSeo.ts:69` (the `url` line), and the effect body
 - Test: `src/__tests__/locale.test.ts` (append one `describe`)
 
 **Interfaces:**
+
 - Consumes: `ACTIVE_LOCALE` (Task 2); `localePath`, `LOCALE_TAGS`, `liveAlternates` (Task 1); `SITE` from `src/lib/site.ts`.
 - Produces: `canonicalUrl(path: string, locale: Locale): string` from `src/lib/site.ts` — also used by `scripts/prerender.mjs` in Task 4, which is why it lives in the React-free module rather than in `useSeo`.
 
@@ -378,7 +388,9 @@ describe("canonical urls", () => {
   });
 
   it("does not double a prefix that is already there", () => {
-    expect(canonicalUrl("/de/services", "de")).toBe(`${SITE.origin}/de/services`);
+    expect(canonicalUrl("/de/services", "de")).toBe(
+      `${SITE.origin}/de/services`,
+    );
   });
 });
 ```
@@ -430,45 +442,45 @@ Remove the now-duplicated `import { SITE } from "./site";` line, keeping the exi
 Replace the `url` line inside the effect:
 
 ```ts
-    const url = canonicalUrl(pathname, ACTIVE_LOCALE);
+const url = canonicalUrl(pathname, ACTIVE_LOCALE);
 ```
 
 Add, immediately after `document.title = full;`:
 
 ```ts
-    // Correct in the prerendered bytes already; set here for `vite dev`, where
-    // no prerendered file exists, and for parity with everything else in this
-    // effect.
-    document.documentElement.lang = LOCALE_TAGS[ACTIVE_LOCALE];
+// Correct in the prerendered bytes already; set here for `vite dev`, where
+// no prerendered file exists, and for parity with everything else in this
+// effect.
+document.documentElement.lang = LOCALE_TAGS[ACTIVE_LOCALE];
 ```
 
 Add, immediately before the JSON-LD block at the end of the effect:
 
 ```ts
-    /*
-     * hreflang.
-     *
-     * Rebuilt rather than patched, because the set is a set: a stale <link>
-     * left behind from the previous page advertises an alternate for a URL the
-     * visitor has left. The selector is deliberately narrow — [hreflang] — so
-     * it cannot take the RSS <link rel="alternate"> with it.
-     *
-     * Below two live locales this loop removes nothing and adds nothing, which
-     * is what keeps the head identical to the pre-locale one.
-     */
-    for (const stale of document.head.querySelectorAll(
-      'link[rel="alternate"][hreflang]',
-    )) {
-      stale.remove();
-    }
+/*
+ * hreflang.
+ *
+ * Rebuilt rather than patched, because the set is a set: a stale <link>
+ * left behind from the previous page advertises an alternate for a URL the
+ * visitor has left. The selector is deliberately narrow — [hreflang] — so
+ * it cannot take the RSS <link rel="alternate"> with it.
+ *
+ * Below two live locales this loop removes nothing and adds nothing, which
+ * is what keeps the head identical to the pre-locale one.
+ */
+for (const stale of document.head.querySelectorAll(
+  'link[rel="alternate"][hreflang]',
+)) {
+  stale.remove();
+}
 
-    for (const alt of liveAlternates(pathname)) {
-      const link = document.createElement("link");
-      link.rel = "alternate";
-      link.hreflang = alt.hreflang;
-      link.href = `${SITE.origin}${alt.path}`;
-      document.head.appendChild(link);
-    }
+for (const alt of liveAlternates(pathname)) {
+  const link = document.createElement("link");
+  link.rel = "alternate";
+  link.hreflang = alt.hreflang;
+  link.href = `${SITE.origin}${alt.path}`;
+  document.head.appendChild(link);
+}
 ```
 
 - [ ] **Step 6: Checkpoint**
@@ -489,9 +501,11 @@ git commit -m "feat(i18n): make the runtime head locale-aware"
 The build half of the same head. After this task `dist/de/services/index.html` exists, carries `<html lang="de">`, `og:locale` `de_DE`, a canonical of `/de/services` and a `noindex` — while the sixty-seven English files are unchanged.
 
 **Files:**
+
 - Modify: `scripts/prerender.mjs` — the import block (line ~43), `headFor` (line ~109), the shell slicing and route loop (line ~246)
 
 **Interfaces:**
+
 - Consumes: `LOCALES`, `LOCALE_TAGS`, `OG_LOCALES`, `localePath`, `isLive`, `liveAlternates` (Task 1); `canonicalUrl` (Task 3).
 - Produces: `dist/<locale>/<route>/index.html` for every locale and route. Task 5 depends on the loop's shape.
 
@@ -540,22 +554,22 @@ Replace the hardcoded `og:locale` line:
 Replace the `noindex` condition so a draft locale is excluded as firmly as a noindex route:
 
 ```js
-  // A draft locale is not for crawlers. The page is written and served — a
-  // reviewer needs to be able to open it — but it renders untranslated prose,
-  // which is duplicate content wearing another URL.
-  if (seo.noindex || !isLive(locale)) {
-    tags.push(`<meta name="robots" content="noindex, follow" />`);
-  }
+// A draft locale is not for crawlers. The page is written and served — a
+// reviewer needs to be able to open it — but it renders untranslated prose,
+// which is duplicate content wearing another URL.
+if (seo.noindex || !isLive(locale)) {
+  tags.push(`<meta name="robots" content="noindex, follow" />`);
+}
 ```
 
 Add the `hreflang` block immediately before the JSON-LD `tags.push`:
 
 ```js
-  for (const alt of liveAlternates(path)) {
-    tags.push(
-      `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
-    );
-  }
+for (const alt of liveAlternates(path)) {
+  tags.push(
+    `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
+  );
+}
 ```
 
 - [ ] **Step 4: Make the shell locale-aware and multiply the route loop**
@@ -575,7 +589,10 @@ const after = shell.slice(end + END.length);
  * is too late for a crawler and for the browser's own text handling.
  */
 function shellFor(locale) {
-  return before.replace('<html lang="en"', `<html lang="${LOCALE_TAGS[locale]}"`);
+  return before.replace(
+    '<html lang="en"',
+    `<html lang="${LOCALE_TAGS[locale]}"`,
+  );
 }
 
 const routes = allRoutes();
@@ -655,10 +672,12 @@ git commit -m "feat(i18n): prerender one static file per locale"
 Task 4 wrote the files; this decides which of them are advertised. The sitemap, `robots.txt` and `llms.txt` are generated from one `indexable` list, so this is a change to how that list is built.
 
 **Files:**
+
 - Modify: `scripts/prerender.mjs` — the `indexable` declaration (line ~296) and the sitemap `map`
 - Test: `src/__tests__/locale.test.ts` (append one `describe`)
 
 **Interfaces:**
+
 - Consumes: `LIVE_LOCALES`, `localePath` (Task 1); `allRoutes` from `src/lib/routes.ts`.
 - Produces: `indexableRoutes(routes, live)` exported from `src/lib/locale.ts` so the rule is testable without running a build — matching how `routes.test.ts` tests `routes.ts` rather than the build script.
 
@@ -719,10 +738,9 @@ Append, after `liveAlternates`:
  * Typed structurally rather than importing RouteEntry, so this module keeps its
  * promise of depending on nothing: routes.ts imports eleven content files.
  */
-export function indexableRoutes<T extends { path: string; seo: { noindex?: boolean } }>(
-  routes: readonly T[],
-  live: readonly Locale[] = LIVE_LOCALES,
-): T[] {
+export function indexableRoutes<
+  T extends { path: string; seo: { noindex?: boolean } },
+>(routes: readonly T[], live: readonly Locale[] = LIVE_LOCALES): T[] {
   const out: T[] = [];
 
   for (const locale of live) {
@@ -798,10 +816,12 @@ git commit -m "feat(i18n): keep draft locales out of the sitemap and llms.txt"
 The mechanism for translated strings, exercised end to end on the site's furniture. English is the canonical shape, so a missing German key is a compile error rather than an empty string found in production.
 
 **Files:**
+
 - Create: `src/i18n/chrome.ts`
 - Modify: `src/App.tsx` (the skip link, `Loading`), `src/pages/NotFound.tsx`, `src/components/Footer.tsx`, `src/components/navigation/Nav.tsx`, `src/components/navigation/MobileMenu.tsx`, `src/components/navigation/MegaMenu.tsx`
 
 **Interfaces:**
+
 - Consumes: `ACTIVE_LOCALE` (Task 2), `Locale`, `LOCALES` (existing).
 - Produces: `CHROME: Record<Locale, typeof en>`, `t` (the active locale's dictionary), and `navLabel(to: string, fallback: string): string` — used by Task 8's switcher and by Task 7's form.
 
@@ -928,7 +948,8 @@ const de: typeof en = {
     "Diese Adresse führt nirgendwohin. Der Link ist möglicherweise veraltet, oder die Adresse enthält einen Tippfehler.",
   notFoundTraceNoMatch: "Routentabelle: kein Treffer",
   notFoundTraceFallback: "Rückfall: 404",
-  notFoundHint: "⌘K drücken, um alle Seiten, Leistungen und Artikel zu durchsuchen",
+  notFoundHint:
+    "⌘K drücken, um alle Seiten, Leistungen und Artikel zu durchsuchen",
   returnToStart: "Zurück zum Anfang",
 
   nav: {
@@ -978,7 +999,8 @@ const fr: typeof en = {
     "Cette adresse ne mène nulle part. Le lien est peut-être ancien, ou l'adresse contient une faute de frappe.",
   notFoundTraceNoMatch: "table de routage : aucune correspondance",
   notFoundTraceFallback: "repli : 404",
-  notFoundHint: "appuyez sur ⌘K pour chercher dans toutes les pages, services et articles",
+  notFoundHint:
+    "appuyez sur ⌘K pour chercher dans toutes les pages, services et articles",
   returnToStart: "Retour à l'accueil",
 
   nav: {
@@ -1027,13 +1049,13 @@ Expected: no errors. If a key is missing from `de` or `fr`, `tsc` names it — a
 Add `import { t } from "./i18n/chrome";`. Replace the skip link text and the `Loading` label:
 
 ```tsx
-      <a className="skip" href="#main">
-        {t.skipToContent}
-      </a>
+<a className="skip" href="#main">
+  {t.skipToContent}
+</a>
 ```
 
 ```tsx
-      <span className="sr-only">{t.loadingPage}</span>
+<span className="sr-only">{t.loadingPage}</span>
 ```
 
 - [ ] **Step 4: Wire `src/pages/NotFound.tsx`**
@@ -1041,7 +1063,7 @@ Add `import { t } from "./i18n/chrome";`. Replace the skip link text and the `Lo
 Add `import { navLabel, t } from "../i18n/chrome";` — both are used below. Replace the visible strings:
 
 ```tsx
-        <Chip>{t.notFoundStatus}</Chip>
+<Chip>{t.notFoundStatus}</Chip>
 ```
 
 ```tsx
@@ -1088,30 +1110,30 @@ Add `import { navLabel, t } from "../i18n/chrome";`:
 ```
 
 ```tsx
-          <Link to="/contact" className="btn chroma btn--chromatic">
-            {t.startProject}
-            <Arrow />
-          </Link>
+<Link to="/contact" className="btn chroma btn--chromatic">
+  {t.startProject}
+  <Arrow />
+</Link>
 ```
 
 ```tsx
-              {t.tagline}
+{
+  t.tagline;
+}
 ```
 
 ```tsx
-              <p className="meta meta--signal">
-                {t.footerColumns[col.title] ?? col.title}
-              </p>
+<p className="meta meta--signal">{t.footerColumns[col.title] ?? col.title}</p>
 ```
 
 ```tsx
-              <Link key={item.to} to={item.to} className="micro">
-                {navLabel(item.to, item.label)}
-              </Link>
+<Link key={item.to} to={item.to} className="micro">
+  {navLabel(item.to, item.label)}
+</Link>
 ```
 
 ```tsx
-          <span className="micro">{t.commandHint}</span>
+<span className="micro">{t.commandHint}</span>
 ```
 
 Leave the `FOOTER_NAV` **items** (`AI Consulting`, `LLM OS`, …) reading `item.label` unchanged — they are service names — and leave `SOCIAL` alone, which is brand names.
@@ -1146,10 +1168,12 @@ git commit -m "feat(i18n): add the chrome dictionary and translate the shell"
 The one place a visitor writes rather than reads, and the one place an untranslated string costs something concrete.
 
 **Files:**
+
 - Modify: `src/i18n/chrome.ts` (add a `form` section to all three dictionaries)
 - Modify: `src/pages/Contact.tsx`, `src/components/system/Intake.tsx`, `src/lib/enquiry.ts`
 
 **Interfaces:**
+
 - Consumes: `t` from `src/i18n/chrome.ts` (Task 6).
 - Produces: `t.form` — no other task depends on it.
 
@@ -1273,7 +1297,7 @@ Expected: no errors. A key present in `en` and missing in `de` fails here, by na
 Add `import { t } from "../i18n/chrome";` and replace the nine message literals in the validation block (lines 82–106) with their `t.form.err*` equivalents, one for one. For example:
 
 ```ts
-  if (e.intents.length === 0) errors.intents = t.form.errIntentsEmpty;
+if (e.intents.length === 0) errors.intents = t.form.errIntentsEmpty;
 ```
 
 **Change the nine validation messages and nothing else in this file.** In particular, leave the `line("Name", …)`, `line("Company", …)`, `line("Email", …)`, `line("Interested in", …)`, `line("Budget", …)` and `line("Timeline", …)` labels that compose the enquiry email exactly as they are. They are read by whoever answers the enquiry, not by the visitor who sent it — a German label there translates the message for the wrong audience — and `src/__tests__/enquiry.test.ts` asserts on them directly, so changing them breaks the suite.
@@ -1315,6 +1339,7 @@ git commit -m "feat(i18n): translate the enquiry form chrome"
 ### Task 8: The language switcher, documentation, and the full verification
 
 **Files:**
+
 - Create: `src/components/navigation/LocaleSwitch.tsx`
 - Modify: `src/components/Footer.tsx` (render it in `foot__bar`)
 - Modify: `src/styles/components.css` (append the switcher's rules)
@@ -1322,6 +1347,7 @@ git commit -m "feat(i18n): translate the enquiry form chrome"
 - Test: `src/__tests__/locale.test.ts`
 
 **Interfaces:**
+
 - Consumes: `LIVE_LOCALES`, `LOCALE_NAMES`, `localePath`, `stripLocale` (Task 1); `ACTIVE_LOCALE` (Task 2).
 - Produces: a default-exported `LocaleSwitch` component. Nothing depends on it.
 

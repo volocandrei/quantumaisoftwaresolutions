@@ -180,8 +180,8 @@ const en = {
   // …
 } as const;
 
-const de: typeof en = { /* … */ };
-const fr: typeof en = { /* … */ };
+const de: typeof en = {/* … */};
+const fr: typeof en = {/* … */};
 
 export const CHROME: Record<Locale, typeof en> = { en, de, fr };
 export const t = CHROME[ACTIVE_LOCALE];
