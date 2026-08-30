@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { SERVICE_GROUPS, servicesInGroup } from "../../data/services";
+import { t } from "../../i18n/chrome";
 import { Arrow } from "../system/Primitives";
 
 /**
@@ -19,7 +20,7 @@ import { Arrow } from "../system/Primitives";
  */
 export default function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="mega" role="region" aria-label="Services">
+    <div className="mega" role="region" aria-label={t.servicesRegion}>
       <div className="mega__grid">
         {SERVICE_GROUPS.map((group) => (
           <div className="mega__group" key={group.id} data-accent={group.id}>
@@ -45,7 +46,7 @@ export default function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
           items; this is where it went. */}
       <div className="mega__foot">
         <div className="mega__also">
-          <p className="meta">Also</p>
+          <p className="meta">{t.alsoLabel}</p>
           <Link to="/process" className="mega__item" onClick={onNavigate}>
             The Quantum Method
           </Link>
@@ -62,7 +63,7 @@ export default function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
         </div>
 
         <Link to="/services" className="tlink" onClick={onNavigate}>
-          <span>All services</span>
+          <span>{t.allServices}</span>
           <span>
             <Arrow />
           </span>

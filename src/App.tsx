@@ -6,6 +6,7 @@ import Nav from "./components/navigation/Nav";
 import CommandPalette from "./components/navigation/CommandPalette";
 import Footer from "./components/Footer";
 import PageWipe from "./components/PageWipe";
+import { t } from "./i18n/chrome";
 import { ALIASES } from "./lib/routes";
 import { useReveal } from "./lib/useReveal";
 import { useParallax } from "./lib/useScroll";
@@ -138,7 +139,7 @@ function OnNavigate() {
 function Loading() {
   return (
     <div className="routeload" role="status">
-      <span className="sr-only">Loading page</span>
+      <span className="sr-only">{t.loadingPage}</span>
       <span className="routeload__bar" aria-hidden="true" />
       <span className="routeload__block" aria-hidden="true" />
       <span
@@ -178,7 +179,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        {t.skipToContent}
       </a>
 
       <OnNavigate />

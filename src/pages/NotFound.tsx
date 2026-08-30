@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 
 import { Arrow, Chip, Mask } from "../components/system/Primitives";
+import { navLabel, t } from "../i18n/chrome";
 import { useSeo } from "../lib/useSeo";
 import { STATIC_SEO } from "../lib/routes";
 
@@ -20,34 +21,31 @@ export default function NotFound() {
   return (
     <section className="shell phead stray">
       <div className="hero__label">
-        <Chip>Status 404</Chip>
+        <Chip>{t.notFoundStatus}</Chip>
       </div>
 
       <Mask as="h1" className="t-xxl">
-        System not found.
+        {t.notFoundHeading}
       </Mask>
 
-      <p className="lede">
-        That route does not resolve. The link may be old, or the address may
-        have a typo in it.
-      </p>
+      <p className="lede">{t.notFoundLede}</p>
 
       <pre className="trace" data-reveal="rise">
         {`resolve ${pathname}
-  → route table: no match
-  → fallback: 404
+  → ${t.notFoundTraceNoMatch}
+  → ${t.notFoundTraceFallback}
 `}
         <b>hint</b>
-        {`  press ⌘K to search every page, service and article`}
+        {`  ${t.notFoundHint}`}
       </pre>
 
       <div className="actions">
         <Link to="/" className="btn chroma btn--chromatic">
-          Return to start
+          {t.returnToStart}
           <Arrow />
         </Link>
         <Link to="/services" className="btn btn--quiet">
-          Services
+          {navLabel("/services", "Services")}
           <Arrow />
         </Link>
         <Link to="/ai" className="btn btn--quiet">
