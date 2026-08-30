@@ -211,3 +211,28 @@ export function liveAlternates(
     { hreflang: "x-default", path: localePath(bare, DEFAULT_LOCALE) },
   ];
 }
+
+/**
+ * Every URL that may be listed for a crawler or an agent, across live locales.
+ *
+ * One list feeds sitemap.xml and llms.txt, which is what stops the two
+ * disagreeing — and a URL asked to stay out of the index does not earn its way
+ * back in by being translated, so `noindex` is checked before the locale is.
+ *
+ * Typed structurally rather than importing RouteEntry, so this module keeps its
+ * promise of depending on nothing: routes.ts imports eleven content files.
+ */
+export function indexableRoutes<
+  T extends { path: string; seo: { noindex?: boolean } },
+>(routes: readonly T[], live: readonly Locale[] = LIVE_LOCALES): T[] {
+  const out: T[] = [];
+
+  for (const locale of live) {
+    for (const route of routes) {
+      if (route.seo.noindex) continue;
+      out.push({ ...route, path: localePath(route.path, locale) });
+    }
+  }
+
+  return out;
+}

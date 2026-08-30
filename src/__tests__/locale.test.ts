@@ -9,6 +9,7 @@ import {
   OG_LOCALES,
   alternates,
   basenameFor,
+  indexableRoutes,
   isLive,
   liveAlternates,
   localeFromPath,
@@ -233,5 +234,36 @@ describe("canonical urls", () => {
     expect(canonicalUrl("/de/services", "de")).toBe(
       `${SITE.origin}/de/services`,
     );
+  });
+});
+
+describe("what a crawler is offered", () => {
+  const routes = [
+    { path: "/services", seo: { title: "S", description: "d" } },
+    { path: "/privacy", seo: { title: "P", description: "d", noindex: true } },
+  ];
+
+  it("offers only the default locale while the others are drafts", () => {
+    const out = indexableRoutes(routes, ["en"]);
+    expect(out.map((r) => r.path)).toEqual(["/services"]);
+  });
+
+  it("keeps honouring noindex within a live locale", () => {
+    // A page we ask search engines not to list does not become listable by
+    // being translated.
+    const out = indexableRoutes(routes, ["en", "de"]);
+    expect(out.map((r) => r.path)).not.toContain("/de/privacy");
+  });
+
+  it("adds a live locale's pages, prefixed", () => {
+    const out = indexableRoutes(routes, ["en", "de"]);
+    expect(out.map((r) => r.path)).toEqual(["/services", "/de/services"]);
+  });
+
+  it("grows the sitemap by exactly one locale's worth of pages", () => {
+    // The number to check against Search Console on launch day.
+    const one = indexableRoutes(allRoutes(), ["en"]).length;
+    const two = indexableRoutes(allRoutes(), ["en", "de"]).length;
+    expect(two).toBe(one * 2);
   });
 });

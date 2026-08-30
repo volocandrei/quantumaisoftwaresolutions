@@ -45,9 +45,11 @@ import { INSIGHTS } from "../src/data/knowledge.ts";
 import { cardName } from "./lib/og-name.mjs";
 import {
   DEFAULT_LOCALE,
+  LIVE_LOCALES,
   LOCALES,
   LOCALE_TAGS,
   OG_LOCALES,
+  indexableRoutes,
   isLive,
   liveAlternates,
   localePath,
@@ -340,7 +342,10 @@ for (const [from, to] of Object.entries(ALIASES)) {
 
 /* --- sitemap + robots ----------------------------------------------------- */
 
-const indexable = routes.filter(({ seo }) => !seo.noindex);
+/* Live locales only. A draft locale's files exist on disk so they can be
+   reviewed, and are offered to nobody — not to a crawler through the sitemap,
+   and not to an agent through llms.txt, which are the same judgement. */
+const indexable = indexableRoutes(routes, LIVE_LOCALES);
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemap.org/schemas/sitemap/0.9">'.replace(
