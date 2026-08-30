@@ -44,9 +44,19 @@ import { ALIASES, allRoutes, STATIC_SEO } from "../src/lib/routes.ts";
 import { INSIGHTS } from "../src/data/knowledge.ts";
 import { cardName } from "./lib/og-name.mjs";
 import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_TAGS,
+  OG_LOCALES,
+  isLive,
+  liveAlternates,
+  localePath,
+} from "../src/lib/locale.ts";
+import {
   CONTACT_IS_PLACEHOLDER,
   ORIGIN_IS_PLACEHOLDER,
   SITE,
+  canonicalUrl,
 } from "../src/lib/site.ts";
 
 const DIST = "dist";
@@ -111,8 +121,8 @@ function crumbsFor(path, title) {
   };
 }
 
-function headFor(path, seo) {
-  const url = `${SITE.origin}${path === "/" ? "/" : path}`;
+function headFor(path, seo, locale) {
+  const url = canonicalUrl(path, locale);
   const full =
     path === "/"
       ? `${SITE.short} — ${seo.title}`
@@ -190,7 +200,7 @@ function headFor(path, seo) {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${attr(hasCard ? `${seo.title} — ${SITE.short}` : `${SITE.short} — ${SITE.tagline}`)}" />`,
-    `<meta property="og:locale" content="en_GB" />`,
+    `<meta property="og:locale" content="${attr(OG_LOCALES[locale])}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${attr(full)}" />`,
     `<meta name="twitter:description" content="${attr(seo.description)}" />`,
@@ -202,8 +212,17 @@ function headFor(path, seo) {
       `<meta property="article:section" content="${attr(seo.section)}" />`,
     );
   }
-  if (seo.noindex) {
+  // A draft locale is not for crawlers. The page is written and served — a
+  // reviewer needs to be able to open it — but it renders untranslated prose,
+  // which is duplicate content wearing another URL.
+  if (seo.noindex || !isLive(locale)) {
     tags.push(`<meta name="robots" content="noindex, follow" />`);
+  }
+
+  for (const alt of liveAlternates(path)) {
+    tags.push(
+      `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
+    );
   }
 
   tags.push(
@@ -243,23 +262,44 @@ if (start === -1 || end === -1) {
 const before = shell.slice(0, start);
 const after = shell.slice(end + END.length);
 
+/**
+ * The shell's own <html lang>, per locale.
+ *
+ * `before` is everything up to the SEO marker, which includes the opening
+ * <html> tag from index.html. Rewriting it here is what puts the right language
+ * in the served bytes rather than leaving it to useSeo after hydration — which
+ * is too late for a crawler and for the browser's own text handling.
+ */
+function shellFor(locale) {
+  return before.replace(
+    '<html lang="en"',
+    `<html lang="${LOCALE_TAGS[locale]}"`,
+  );
+}
+
 const routes = allRoutes();
 let written = 0;
 
-for (const { path, seo } of routes) {
-  const html = `${before}${headFor(path, seo).trimStart()}${after}`;
-  const target =
-    path === "/" ? join(DIST, "index.html") : join(DIST, path, "index.html");
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, html);
-  written += 1;
+for (const locale of LOCALES) {
+  const head = shellFor(locale);
+
+  for (const { path, seo } of routes) {
+    const at = localePath(path, locale);
+    const html = `${head}${headFor(path, seo, locale).trimStart()}${after}`;
+    const target =
+      at === "/" ? join(DIST, "index.html") : join(DIST, at, "index.html");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, html);
+    written += 1;
+  }
 }
 
 // The 404 is written as a plain file rather than a directory, which is the
-// filename most static hosts look for when nothing matches.
+// filename most static hosts look for when nothing matches — and once, in the
+// default locale, because a static host serves a single root 404.html.
 writeFileSync(
   join(DIST, "404.html"),
-  `${before}${headFor("/404", STATIC_SEO["/404"]).trimStart()}${after}`,
+  `${shellFor(DEFAULT_LOCALE)}${headFor("/404", STATIC_SEO["/404"], DEFAULT_LOCALE).trimStart()}${after}`,
 );
 
 /* --- alias stubs -----------------------------------------------------------
