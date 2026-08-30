@@ -1,0 +1,179 @@
+# =============================================================================
+# SECURITY HEADERS
+#
+# Format: Netlify / Cloudflare Pages `_headers`. Vercel reads vercel.json
+# instead — the two files carry the SAME policy and must be changed together.
+# Any other host needs this translated into its own configuration; nothing here
+# is applied by the application itself, because a static site has no server to
+# apply it. See docs/DEPLOYMENT.md.
+#
+# Verify after deploying. A CSP that is never tested is a CSP that is probably
+# breaking something silently:
+#   https://securityheaders.com
+#   browser devtools console — every violation is reported there
+# =============================================================================
+
+/*
+  # ---------------------------------------------------------------------------
+  # Content-Security-Policy
+  #
+  # Every directive below is the tightest value this site can actually run with,
+  # and each exception is here because something real needs it.
+  #
+  #   default-src 'self'
+  #     Everything not named below is same-origin only.
+  #
+  #   script-src 'self'
+  #     No inline scripts, no external script hosts. The prerenderer emits
+  #     JSON-LD as <script type="application/ld+json">, which is DATA rather
+  #     than script — the CSP script-src directive does not apply to it, so no
+  #     'unsafe-inline' is required. This was the one thing worth checking
+  #     before writing the policy, because getting it wrong would have meant
+  #     either broken structured data or a needlessly loose script-src.
+  #
+  #   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com
+  #     'unsafe-inline' is required and cannot currently be removed. React sets
+  #     inline `style` attributes for the CSS custom properties that drive the
+  #     3D scenes, the tilt system and the progress bar — --tx, --ty, --read,
+  #     --depth and so on are written per element, thousands of times. A nonce
+  #     cannot cover style ATTRIBUTES, only <style> elements, so the only route
+  #     to removing this is moving every one of those values into a stylesheet,
+  #     which is impossible for values computed at runtime.
+  #     The residual risk is narrow: style-src injection allows exfiltration via
+  #     crafted selectors, not code execution, and script-src is strict.
+  #
+  #   font-src 'self' https://fonts.gstatic.com
+  #     Geist, Geist Mono and Newsreader.
+  #
+  #   img-src 'self' data:
+  #     data: covers the transparent placeholder that scripts/prepare-hero.mjs
+  #     substitutes for the hero's unused photographs, and the inline SVG
+  #     favicon.
+  #
+  #   frame-src 'self'
+  #     The 3D hero is a same-origin iframe (public/landing-pages/). This is the
+  #     directive that matters most for it — see the note under X-Frame-Options.
+  #
+  #   connect-src 'self'
+  #     The enquiry form posts same-origin by default. If you point
+  #     VITE_CONTACT_ENDPOINT at a third-party form service, ITS ORIGIN MUST BE
+  #     ADDED HERE or the request will be blocked. That is deliberate: a form
+  #     endpoint change is exactly the kind of thing that should require an
+  #     explicit policy edit.
+  #
+  #   object-src 'none'  base-uri 'self'  form-action 'self'
+  #     No plugins. No <base> hijacking. No form posting off-origin.
+  #
+  #   frame-ancestors 'self'
+  #     Clickjacking protection. See the note below the policy — this is 'self'
+  #     rather than 'none' for a specific, tested reason.
+  #
+  #   upgrade-insecure-requests
+  #     Belt and braces alongside HSTS.
+  # ---------------------------------------------------------------------------
+  # frame-ancestors is 'self', NOT 'none'.
+  #
+  # This was 'none' and it broke the hero. The header applies to EVERY response
+  # including /landing-pages/inner-green-3d.html — the 3D scene document — which
+  # our own homepage frames. 'none' told the browser that document may not be
+  # embedded anywhere, and the browser correctly refused to render it inside us.
+  #
+  # 'self' keeps the entire clickjacking protection: any other origin trying to
+  # frame this site is still blocked. It only permits same-origin framing, which
+  # is the one case the site actually needs.
+  #
+  # Caught by loading the built site behind these exact headers. A CSP that has
+  # never been served is a guess.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+
+  # Two years, subdomains included, preload-eligible. Only enable preload once
+  # you are certain every subdomain is HTTPS — it is difficult to reverse.
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+  # Stops a browser guessing that a .txt is really a script.
+  X-Content-Type-Options: nosniff
+
+  # SAMEORIGIN, matching frame-ancestors 'self' above, for the same reason:
+  # DENY blocks the hero's own iframe. Superseded by CSP in modern browsers and
+  # kept for older ones that never implemented CSP Level 2.
+  X-Frame-Options: SAMEORIGIN
+
+  # Send the full URL same-origin (useful for analytics you control), origin
+  # only cross-origin, and nothing at all when downgrading to HTTP.
+  Referrer-Policy: strict-origin-when-cross-origin
+
+  # This site asks for none of these. Denying them means a compromised
+  # dependency cannot silently ask on our behalf.
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), interest-cohort=()
+
+  # Isolation. COEP is deliberately NOT set to require-corp: the hero iframe and
+  # Google Fonts would both need CORP headers we do not control, and breaking
+  # the hero to gain cross-origin isolation we have no use for is a bad trade.
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# -----------------------------------------------------------------------------
+# THE HERO DOCUMENT — a narrower policy, scoped to one directory
+#
+# /landing-pages/inner-green-3d.html is vendored third-party HTML that runs the
+# WebGL scene. It contains three inline <script> blocks: a feature-detection
+# one-liner and the intro sequence that ends by setting `is-ready intro-done` on
+# its body, which is what reveals the terrain.
+#
+# Under the site-wide `script-src 'self'` those three were blocked. The page
+# still rendered, the canvas still existed, and the terrain never appeared — the
+# hero silently degraded to an empty sky. Verified by serving the built output
+# behind these exact headers and reading the console.
+#
+# TWO WAYS TO FIX IT, AND WHY THIS ONE:
+#
+#   sha256 hashes in script-src   Precise, and the usual recommendation. Rejected
+#                                 because the file is vendored: every upstream
+#                                 package update silently invalidates the hashes
+#                                 and breaks the hero again, with no build-time
+#                                 signal. A control that fails open on upgrade is
+#                                 worse than one scoped correctly.
+#
+#   path-scoped 'unsafe-inline'   Chosen. The relaxation applies to ONE directory
+#                                 containing ONE first-party-hosted document with
+#                                 no user input, no network calls of its own, and
+#                                 no access to the parent page beyond what the
+#                                 iframe sandbox already permits.
+#
+# Everything else stays locked: this document may not connect anywhere
+# (`connect-src 'none'`), may not be framed by another origin, may not navigate
+# the top-level page, and may not load anything from outside its own directory.
+# It is strictly tighter than the site-wide policy in every respect except the
+# one it needs.
+# -----------------------------------------------------------------------------
+
+/landing-pages/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+
+# -----------------------------------------------------------------------------
+# CACHING
+#
+# Vite fingerprints every asset filename with a content hash, so these are
+# immutable by construction. HTML is not fingerprinted and must revalidate, or
+# visitors keep a stale document pointing at deleted asset hashes.
+# -----------------------------------------------------------------------------
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/landing-pages/inner-green-assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Cache-Control: public, max-age=3600

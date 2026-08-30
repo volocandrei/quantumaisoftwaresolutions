@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+package-lock.json
+
+# Vendored and machine-rewritten. scripts/prepare-hero.mjs edits this file in
+# place; reformatting it would make that rewrite's diffs unreadable and could
+# break the string matches the script relies on.
+public/landing-pages

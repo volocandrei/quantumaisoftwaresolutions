@@ -1,0 +1,15 @@
+{
+  "//": [
+    "Two, both load-bearing for the checks CI runs.",
+    "",
+    "Prettier is the formatter the workspace settings point every language at,",
+    "and `npm run format:check` fails the build without it.",
+    "",
+    "oxlint is the linter this project uses INSTEAD of typescript-eslint, which",
+    "declares typescript >=4.8.4 <6.1.0 and cannot be installed against the TS 7",
+    "here. Installing an ESLint extension and expecting it to work is the",
+    "predictable wrong turn; see CONTRIBUTING.md."
+  ],
+  "recommendations": ["esbenp.prettier-vscode", "oxc.oxc-vscode"],
+  "unwantedRecommendations": ["dbaeumer.vscode-eslint"]
+}

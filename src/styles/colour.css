@@ -1,0 +1,260 @@
+/* ===========================================================================
+   COLOUR — the tinted layer.
+
+   Loaded after base.css and systems.css, before chromatic.css.
+
+   The art direction is white foundation, vivid accent, chromatic for actions.
+   That has held, and this file does not change it. What it does is stop the
+   neutrals from being neutral: a tinted band takes a trace of the section's
+   accent, a rule takes a trace of it, a tag takes a trace of it. Nothing here
+   is visible as colour on its own — you would have to put the before and after
+   side by side to name what changed — and collectively it is the difference
+   between a white page and a white room with coloured light in it.
+
+   The discipline: nothing in this file exceeds about 6% mix into a neutral.
+   Past that the surface stops reading as white, and white is the canvas.
+   =========================================================================== */
+
+/* -------------------------------------------------------------- SURFACES */
+
+/*
+ * A tinted band picks up the accent of whatever subtree it sits in. On the
+ * agents page that is a faint green cast, on LLM OS a faint violet, on
+ * automation a faint orange — never nameable, always present.
+ */
+.band--tint {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 3.5%,
+    var(--color-background-alt)
+  );
+}
+
+.band--tint [data-reveal="wipe"]::after {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 3.5%,
+    var(--color-background-alt)
+  );
+}
+
+[data-theme="dark"] .band--tint {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 6%,
+    var(--color-background-alt)
+  );
+}
+
+[data-theme="dark"] .band--tint [data-reveal="wipe"]::after {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 6%,
+    var(--color-background-alt)
+  );
+}
+
+/*
+ * Section rules take the accent too, and fade out across the column rather
+ * than running edge to edge at constant weight. A hairline that starts at the
+ * accent and dissolves reads as a section beginning; one of uniform grey reads
+ * as a table border.
+ */
+.band--rule {
+  border-top: 0;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 45%, transparent) 0,
+    var(--color-line) 22%,
+    var(--color-line) 70%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: 0 0;
+}
+
+/* A tinted band with a rule needs both backgrounds, and the shorthand above
+   would have replaced the colour. Restated as a layered background rather than
+   fought with specificity. */
+.band--rule.band--tint {
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary) 45%, transparent) 0,
+      var(--color-line) 22%,
+      var(--color-line) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      color-mix(
+        in srgb,
+        var(--color-primary) 3.5%,
+        var(--color-background-alt)
+      ),
+      color-mix(in srgb, var(--color-primary) 3.5%, var(--color-background-alt))
+    );
+  background-repeat: no-repeat, repeat;
+  background-size:
+    100% 1px,
+    auto;
+  background-position:
+    0 0,
+    0 0;
+}
+
+[data-theme="dark"] .band--rule.band--tint {
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary) 55%, transparent) 0,
+      var(--color-line) 22%,
+      var(--color-line) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--color-primary) 6%, var(--color-background-alt)),
+      color-mix(in srgb, var(--color-primary) 6%, var(--color-background-alt))
+    );
+}
+
+/* --------------------------------------------------------------- DETAILS */
+
+/* Cards sit a touch warmer than the page rather than being the same white, so
+   the elevation is carried by colour temperature as well as by shadow. This is
+   what stops a white card on a white page needing a heavy border to be
+   visible. */
+/*
+ * THE VIVID VARIANTS ARE EXCLUDED, AND LEAVING THEM IN WAS A REAL BUG.
+ *
+ * This rule tints NEUTRAL surfaces. A vivid card is not one — it is filled with
+ * the accent at full strength and carries white text on top.
+ *
+ * Unexcluded, it broke them completely. `.mesh__cell--vivid` sets its fill with
+ * the `background` shorthand in components.css, which is one class, specificity
+ * (0,1,0). This rule is also one class, also (0,1,0), and colour.css loads
+ * later — so `background-image` here replaced the accent gradient with a 2.4%
+ * wash of it. The card rendered as white paper still wearing its white type:
+ * title, body and index all invisible, on the homepage, in light mode.
+ *
+ * The same trap is documented forty lines above for `.band--rule.band--tint`,
+ * where it was solved by restating both layers. Restating is not right here —
+ * there is nothing to combine, the vivid surface simply must not be tinted — so
+ * they are excluded by name.
+ *
+ * `.panel--vivid` is currently unused and is excluded anyway. It is defined in
+ * components.css and would have failed the same way the first time anyone
+ * reached for it, which is the worst moment to find out.
+ */
+.mesh__cell:not(.mesh__cell--vivid),
+.panel:not(.panel--vivid),
+.phase,
+.acard,
+.faq__item,
+.apat,
+.cmp__col,
+.belief,
+.who__item,
+.fdetail,
+.anat {
+  background-image: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--color-primary) 2.4%, transparent) 0%,
+    transparent 46%
+  );
+}
+
+/* Tags and chips take the accent instead of grey. Small elements are where a
+   tint registers most, because there is no large neutral area beside them for
+   the eye to normalise against. */
+.tag {
+  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-line));
+  color: color-mix(in srgb, var(--color-primary) 55%, var(--color-text-muted));
+  background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+}
+
+.chip {
+  border-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-line));
+}
+
+/* Section eyebrows get their rule tinted for the same reason. */
+.eyebrow::after,
+.eyebrow > *::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 40%, var(--color-line)),
+    transparent
+  );
+}
+
+/* -------------------------------------------------------------- SELECTION */
+
+/* Text selection in the accent. A browser-default blue selection on a page
+   whose accent is orange is the single most jarring uncontrolled colour on any
+   site, and almost nobody sets it. */
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  color: var(--color-text);
+}
+
+/* --------------------------------------------------------------- SCROLLBAR */
+
+/* Firefox and the WebKit scrollbar, tinted to match. Kept narrow and quiet —
+   a coloured scrollbar is a detail, not a feature. */
+:root {
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--color-primary) 34%,
+      var(--color-line-strong)
+    )
+    transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 99px;
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 30%,
+    var(--color-line-strong)
+  );
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 55%,
+    var(--color-line-strong)
+  );
+}
+
+/* ------------------------------------------------------- FOCUS, IN COLOUR */
+
+/* The focus ring takes the accent as well, with a white halo underneath so it
+   stays visible against a card of the same hue. Keyboard users get the same
+   colour system as everyone else rather than a browser default. */
+:where(a, button, [tabindex="0"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+  box-shadow: 0 0 0 5px
+    color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+/* Set on the main landmark by the route-change focus move. A document-sized
+   outline is not a useful affordance. */
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}

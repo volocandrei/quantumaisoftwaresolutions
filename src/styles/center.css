@@ -1,0 +1,1227 @@
+/* ===========================================================================
+   THE CENTRED COMPOSITION
+
+   Loaded last, after chromatic.css, so these corrections win on source order
+   rather than on specificity tricks.
+
+   ── WHAT IS CENTRED, AND WHAT IS DELIBERATELY NOT ──────────────────────────
+
+   Everything that composes: page openers, section heads, eyebrows, ledes,
+   button rows, card contents, readouts, the closing block, and on a phone the
+   whole document.
+
+   NOT the long-form reading columns — article bodies and the prose blocks on
+   service pages. Centred body text has no fixed left edge, so the eye has to
+   hunt for the start of every line, and the cost compounds with every line of
+   the paragraph. It is the one place where centring makes a page measurably
+   worse to use rather than better to look at. Those columns are instead
+   centred AS A COLUMN on the page, with their text ragged-right inside it,
+   which is what "centred" means for something you are meant to read rather
+   than glance at.
+
+   Headings, standfirsts, pull quotes and takeaways inside those same articles
+   are centred: they are all short enough that the return sweep never happens.
+   =========================================================================== */
+
+/* --------------------------------------------------------- 1. PAGE OPENERS */
+
+.phead {
+  text-align: center;
+}
+
+/* The chip row and the eyebrow both sit on a flex axis of their own. */
+.phead .hero__label,
+.phero__top .hero__label {
+  justify-content: center;
+}
+
+/*
+ * The opener drops from two columns to one.
+ *
+ * The diagram used to sit beside the type, which is a strong asymmetric
+ * composition and the opposite of what is wanted here. Stacked and centred,
+ * the eye runs straight down the middle: label, headline, lede, readout,
+ * actions, artwork.
+ */
+.phero--art {
+  display: block;
+}
+
+/*
+ * `.phero--art .phero__body` rather than `.phero__body`, because refine.css
+ * declares the two-column grid at that specificity and specificity beats source
+ * order however late this file loads. The single-class version parsed, matched,
+ * and lost — the opener kept its 1.15fr / 0.85fr split with the buttons pinned
+ * to the left of the first column, which is exactly what this file exists to
+ * undo.
+ */
+.phero__body,
+.phero--art .phero__body {
+  display: block;
+}
+
+.phero__copy,
+.phero:not(.phero--art) .phero__copy {
+  max-width: min(100%, 58rem);
+  margin-inline: auto;
+}
+
+.phero__art,
+.phero--art .phero__art {
+  margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;
+  max-width: 26rem;
+  justify-self: center;
+}
+
+/* systems.css narrows and left-aligns the diagram under 900px; it stays
+   centred here for the same reason everything else does. */
+@media (max-width: 900px) {
+  .phero__art {
+    justify-self: center;
+    margin-inline: auto;
+  }
+}
+
+/* ------------------------------------------------- 2. HEADS, LEDES, ACTIONS */
+
+/*
+ * Every masked heading on the site, wherever it is.
+ *
+ * `[data-reveal="mask"]` is what the Mask primitive writes, which makes it a
+ * more reliable hook than the size classes — those change per call site, the
+ * reveal attribute never does.
+ */
+[data-reveal="mask"] {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.lede {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.actions {
+  justify-content: center;
+}
+
+/*
+ * The eyebrow keeps its hairline, and gains a second one.
+ *
+ * It was a label followed by a rule that ran to the right margin — a shape
+ * that only reads as intentional when the text it introduces is left-aligned.
+ * Mirrored, it becomes a centred marker with the label held between two rules,
+ * which is the same device doing the same job for a centred composition.
+ */
+.eyebrow {
+  justify-content: center;
+}
+
+.eyebrow::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--color-primary) 40%, var(--color-line)),
+    transparent
+  );
+}
+
+/* ------------------------------------------------------ 3. CARDS AND PANELS */
+
+.mesh__cell,
+.step,
+.stratum__item,
+.panel,
+.metric,
+.opt,
+.capitem {
+  text-align: center;
+}
+
+.mesh__cell,
+.capitem,
+.opt {
+  align-items: center;
+}
+
+.mesh__go {
+  justify-content: center;
+}
+
+.readout {
+  justify-content: center;
+}
+
+/* Panel bodies keep their measure but sit in the middle of the card. */
+.panel__body,
+.step__body,
+.stratum__note,
+.capitem__s,
+.exrow__note {
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------- 3b. THE CAPABILITY MAP */
+
+/*
+ * The stage head was the last left-aligned block on a centred page, sitting
+ * beside items that had already centred — so the row read as half-corrected
+ * rather than as a composition.
+ */
+.caprow__head {
+  text-align: center;
+}
+
+.caprow__art {
+  margin-inline: auto;
+}
+
+/*
+ * Flex rather than the auto-fit grid, and the reason is the last row.
+ *
+ * An auto-fit grid packs its final row from the left, so a stage with five
+ * services put four across and left the fifth alone against the left edge of a
+ * centred card. Flex-wrap with a centred main axis balances that row instead,
+ * which is the only layout difference the eye actually notices here.
+ */
+.caprow__items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+}
+
+.caprow__items > * {
+  flex: 1 1 11rem;
+  max-width: 15rem;
+}
+
+/* ---------------------------------------------------------- 4. THE CLOSING */
+
+.close__panel {
+  text-align: center;
+}
+
+.close__lede,
+.close__note {
+  margin-inline: auto;
+}
+
+/*
+ * The note's rule ran the full width above it, which under a centred block
+ * reads as an underline for the paragraph rather than a separator. Shortened
+ * and centred it becomes a mark between two things.
+ */
+.close__note {
+  border-top: 0;
+  position: relative;
+  padding-top: var(--s-6);
+}
+
+.close__note::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(8rem, 40%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-primary) 45%, var(--color-line)),
+    transparent
+  );
+}
+
+/* ------------------------------------------------ 4b. COMPOSED BLOCKS */
+
+/*
+ * Any block that contains a masked heading composes around it.
+ *
+ * Centring headings alone produced half-corrected blocks all over the site: a
+ * centred stage name above a left-aligned subtitle above a left-aligned
+ * paragraph, which reads as a mistake rather than as a choice. Rather than
+ * chase thirty bespoke block classes across seventeen pages — and miss the
+ * thirty-first the next time one is added — this states the actual rule.
+ *
+ * `[data-reveal="mask"]` is what the Mask primitive writes, so "has a masked
+ * heading as a direct child" is a precise description of "is a composed block"
+ * on this site.
+ *
+ * Deliberately not applied to `section`: a section contains cards, lists and
+ * prose whose own alignment is decided below, and centring at that level would
+ * override all of it.
+ */
+div:has(> [data-reveal="mask"]),
+li:has(> [data-reveal="mask"]),
+article:has(> [data-reveal="mask"]) {
+  text-align: center;
+}
+
+/* The card families these pages are built from. */
+.stagecard,
+.dpane,
+.panel,
+.belief,
+.who__item,
+.anat,
+.fdetail,
+.tkw,
+.phase,
+.cmp__col,
+.faq__item {
+  text-align: center;
+}
+
+/*
+ * Lists centre as a block and stay aligned inside it.
+ *
+ * A bulleted list with centred items has a different left edge on every row and
+ * the markers stop forming a column, which is the one place centring reliably
+ * looks like an accident. `inline-block` puts the list itself in the middle of
+ * the card and leaves its rows to line up — the standard solution, and the one
+ * that reads as deliberate.
+ */
+.stagecard__list,
+.dpane__list,
+.tkw__list,
+.cmp__list,
+.phase__out,
+.prose ul,
+.prose ol,
+.builds {
+  display: inline-block;
+  text-align: left;
+}
+
+/* --------------------- 4c. THE BLOCKS THE STRUCTURAL RULE CANNOT SEE */
+
+/*
+ * Found by measurement, not by eye.
+ *
+ * A pass over all 67 routes at 1440px and at 390px measured, for every visible
+ * text element, where its glyphs actually paint relative to the centre of the
+ * box holding them — and the same for every button row. The buttons were
+ * already right: 0 of 156 rows off-centre at either width, so nothing below
+ * touches them.
+ *
+ * Every remaining fault was text, and every one was a block that composes
+ * exactly like the blocks in 4b but that `:has(> [data-reveal="mask"])` cannot
+ * match — because its heading is not a masked one, or because its wrapper does
+ * not carry the card class its own children were named after.
+ *
+ * They produced precisely the failure 4b exists to prevent. On the homepage
+ * intake: a centred eyebrow, a flush-left headline, a centred lede, a
+ * flush-left question. Half-corrected reads as a mistake rather than a choice,
+ * and here it was doing so in the section that hands visitors to the enquiry.
+ */
+
+/*
+ * A heading that types itself is still a revealed heading.
+ *
+ * The Mask primitive writes data-reveal="mask"; the typewriter now writes
+ * data-reveal="type". Matching the attribute keeps 4b's promise — a block is
+ * recognised by its shape, so the next one built this way is centred without
+ * anyone having to remember a list.
+ */
+div:has(> [data-reveal="type"]),
+li:has(> [data-reveal="type"]),
+article:has(> [data-reveal="type"]) {
+  text-align: center;
+}
+
+/*
+ * Panes that are a card by shape and not by class.
+ *
+ * .stackmap__pane borrows .dpane__title, .dpane__body and .dpane__list without
+ * carrying .dpane, so it received none of the alignment those children were
+ * written for: the tier readout on /technology/ai-architecture sat 430px left
+ * of the centre of the box holding it, under a centred section head. The rest
+ * are the same story — a composed block whose wrapper the rule cannot see.
+ */
+.stackmap__pane,
+.config__body,
+.intake__choose,
+.ba,
+.refuse {
+  text-align: center;
+}
+
+/*
+ * The work cards, the one card family still left-aligned on a wide screen.
+ *
+ * 7. below has centred .wcard__body since the mobile block was written, so the
+ * same card was centred at 390px and flush left at 1440px. That is not a
+ * considered difference between breakpoints; it is a rule that was only ever
+ * half applied. This makes the two agree, and makes /work read as the same
+ * site as the panels and stage cards it sits between.
+ */
+.wcard__body {
+  text-align: center;
+}
+
+/*
+ * Standalone labels centre wherever they stand.
+ *
+ * A .meta paragraph is a label, not prose — "Today", "After you send",
+ * "Capabilities", "Tier 01 —". Nothing is lost by centring something nobody
+ * reads a second line of, and leaving them flush left beneath centred headings
+ * is what made several bands look unfinished.
+ *
+ * Scoped to <main>: the same class labels the footer's link columns and the
+ * menu panels, which are left-aligned lists and have to stay that way.
+ *
+ * The reading columns in 5. re-assert `left` at equal specificity and later in
+ * the file, so an article's own labels are untouched by this.
+ */
+main p.meta {
+  text-align: center;
+}
+
+/*
+ * Control rows are flex rows, and flex rows do not hear text-align.
+ *
+ * The homepage pill row sat packed against the left edge under a heading and a
+ * hint this file had just centred — the same half-corrected shape, one level
+ * down. `.actions` in 2. above already carries `justify-content: center` for
+ * exactly this reason; these are the rows that were never given it.
+ *
+ * Worth recording why the first measuring pass missed them: it keyed on the
+ * `btn` class, and a pill is not classed `btn`. The probe was right about what
+ * it measured and silent about the rest.
+ */
+.intake__pills,
+.intake__tags,
+.wcard__row,
+.ftabs {
+  justify-content: center;
+}
+
+/*
+ * The statement caption, which is .figband__cap under another name.
+ *
+ * 9. below centres the figure band caption and explains why the words sit
+ * under the picture rather than on it. The homepage statement figure is the
+ * same composition with its own class, and it had been left out of that
+ * decision — a centred picture with its caption tucked into the bottom-left
+ * corner.
+ */
+.statement__cap {
+  text-align: center;
+}
+
+/*
+ * The intake plate caption, which is the other half of the same section.
+ *
+ * Its column was left-aligned while the column beside it had just been
+ * centred, so the two halves of one band disagreed with each other across the
+ * gutter — the same fault as before, read left to right instead of top to
+ * bottom.
+ */
+.intake__cap {
+  text-align: center;
+}
+
+/*
+ * The three-column article rows keep their columns and lose their void.
+ *
+ * label | title + summary | reading time, at 8rem / 1fr / 10rem inside a
+ * 1325px shell. The summary is capped at 52ch, so the middle column ran some
+ * 470px wider than anything ever placed in it, and the reading time sat
+ * marooned against the far right edge with a hole in between.
+ *
+ * The columns themselves are the right structure — three left edges running
+ * down the page is what makes the list scannable, and centring the label
+ * column would take that away for nothing. So the table keeps its internal
+ * alignment and is centred as a block instead, which is exactly the treatment
+ * 5. gives the reading columns and for the same reason.
+ */
+.list {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+/*
+ * TWO PLACES DELIBERATELY LEFT ALONE, so the next pass does not "fix" them.
+ *
+ * The glossary's terms sit in a 128px gutter beside their definitions. They
+ * form a column that is scanned downward, and the shared left edge is what
+ * makes that possible — centring 57 terms of different lengths would take the
+ * column away and give nothing back.
+ *
+ * The configurator's option grid packs its last row from the left. Centring
+ * the orphan row would break the column alignment of every row above it.
+ * Column alignment is the stronger signal; a short last row reads as a grid,
+ * not as an error.
+ */
+
+/* ------------------------------------------------- 5. THE READING COLUMNS */
+
+/*
+ * Left-aligned inside a centred column. See the note at the top of this file:
+ * this is the one exception, and it is an accessibility decision rather than a
+ * stylistic one.
+ */
+/*
+ * Only the article body. `.prose` itself is NOT in this list, and that is a
+ * decision rather than an oversight: of its nineteen uses across the site,
+ * eighteen are one to three short paragraphs inside a composed block — a stage
+ * description, a card argument, a caption's worth of context. Those centre with
+ * everything around them. The nineteenth is the body of an article, which is
+ * wrapped in .reading__body and can run to two thousand words.
+ *
+ * That is where centring genuinely costs something: with no fixed left edge the
+ * eye has to find the start of every line, and the cost compounds down the
+ * paragraph. Three centred lines are fine. Sixty are not.
+ */
+.reading__body,
+.reading__body p,
+.reading__body li,
+.reading__body .prose,
+.reading__body .prose p {
+  text-align: left;
+}
+
+.prose,
+.reading__body {
+  margin-inline: auto;
+}
+
+/* The furniture around the prose is short enough to centre safely. */
+.reading__body h2,
+.reading__body h3 {
+  text-align: center;
+}
+
+/* ------------------------------------------------------- 6. THE OPENER PLATE */
+
+.phero__plate {
+  position: relative;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  width: 100%;
+  max-width: 72rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-surface-sunken);
+  box-shadow: var(--shadow-3);
+}
+
+.phero__plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /*
+   * Drifts against the page at about a twentieth of the scroll distance, from
+   * the --scroll-y that lib/useScroll publishes on the root. No listener, no
+   * React state, and it stays on the compositor.
+   *
+   * The 1.14 scale is what keeps the top and bottom edges outside the frame
+   * across the whole travel — without it the plate shows a sliver of its own
+   * background at one end or the other.
+   */
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.05px), 0) scale(1.14);
+}
+
+/* --------------------------------------------------------------- 7. MOBILE */
+
+/*
+ * On a phone everything centres, including the row layouts that stay
+ * left-aligned on a wide screen. At this width those rows have already
+ * collapsed into stacks, so there is no column structure left for a left edge
+ * to belong to — and a stack of left-aligned fragments under a centred heading
+ * reads as a mistake rather than as a choice.
+ */
+@media (max-width: 720px) {
+  .band,
+  .phead,
+  .shell > * {
+    text-align: center;
+  }
+
+  .exrow,
+  .wcard__body,
+  .acard,
+  .faq__q,
+  .faq__a,
+  .archive .wcard,
+  .readout div {
+    text-align: center;
+  }
+
+  .exrow {
+    justify-items: center;
+  }
+
+  .exrow__tags,
+  .intake__tags,
+  .intake__pills,
+  .capitem,
+  .hero__coords,
+  .hero__foot {
+    justify-content: center;
+  }
+
+  .hero__foot {
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  /* The article body is still the exception, for the same reason — and only
+     the article body. This block listed `.prose` as well, which left every
+     short card paragraph on a phone aligned left under a centred heading. */
+  .reading__body,
+  .reading__body p,
+  .reading__body li,
+  .reading__body .prose,
+  .reading__body .prose p {
+    text-align: left;
+  }
+
+  .phero__plate {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r-xl);
+  }
+
+  /*
+   * The label and its arrow travel together in the middle of the pill.
+   *
+   * refine.css sets `justify-content: space-between` on a full-width mobile
+   * button, which pins the label to the left edge and the arrow to the right.
+   * That is the correct shape on a page whose type is left-aligned and the
+   * wrong one here — it was the last thing on a phone still reading as
+   * left-aligned, directly under a centred headline and a centred lede.
+   */
+  .actions .btn {
+    justify-content: center;
+  }
+
+  /*
+   * THE SYSTEM WALL, SQUARE ON.
+   *
+   * Its columns carry `min-width: 11rem`, so four of them need about 740px —
+   * against a matrix that is 132vw, or 515px on a 390px screen. The columns
+   * overflowed their own container, and the 8 degrees of yaw the wall settles
+   * at then pushed the whole overflowing block visibly to one side. On a phone
+   * it read as a broken layout rather than as a wall in a room.
+   *
+   * The yaw and roll resolve to zero here instead of to 8 and 2 degrees, so it
+   * finishes square-on and centred, and the columns are sized in viewport units
+   * with no floor so four of them actually fit. The parallax is unchanged —
+   * only the resting angle and the scale of the room are.
+   */
+  .wall__matrix {
+    width: 106vw;
+    height: 112vh;
+    transform: translateZ(calc(-420px + var(--depth) * 420px))
+      rotateX(calc(16deg - var(--depth) * 14deg))
+      rotateY(calc(-18deg + var(--depth) * 18deg))
+      rotateZ(calc(6deg - var(--depth) * 6deg));
+  }
+
+  .wall__col {
+    width: 24vw;
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------- 8. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .phero__plate img {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------- 9. FIGURE BAND
+
+   Full-bleed picture, caption underneath. See components/system/FigureBand.tsx
+   for why the caption is not over the image.
+   -------------------------------------------------------------------------- */
+
+.figband {
+  position: relative;
+  margin-block: clamp(3rem, 7vw, 6rem);
+}
+
+.figband__fig {
+  margin: 0;
+}
+
+.figband__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(18rem, 46vh, 34rem);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-surface-sunken);
+}
+
+.figband__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Same driver as the opener plate, a shade slower. The 1.2 scale is what
+     keeps both edges outside the frame across the full travel. */
+  transform: translate3d(0, calc(var(--scroll-y, 0) * -0.04px), 0) scale(1.2);
+}
+
+.figband__cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: center;
+  padding: var(--s-6) var(--gutter) 0;
+}
+
+.figband__text {
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-text);
+  max-width: 40ch;
+  text-wrap: balance;
+}
+
+@media (max-width: 720px) {
+  .figband__frame {
+    height: clamp(14rem, 38vh, 20rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figband__frame img {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------ 10. THE SIGNAL LABEL
+
+   `.meta--signal` is 12px uppercase mono in the section accent, and on the
+   tinted cards it measures 4.42:1 against #e6ecf7 — under AA by eight
+   hundredths, on the smallest type on the page.
+
+   The accent text tokens were tuned against --n-paper. A tinted band is a third
+   ground, several steps darker than that one, and it is where this label most
+   often lands. Deepening the label by 14% clears it on all three without
+   changing which colour anyone perceives: the blue is still the brand blue.
+
+   Light grounds only. On a dark band the same tokens are the bright variants,
+   where darkening would take contrast away rather than add it.
+   -------------------------------------------------------------------------- */
+
+.meta--signal {
+  color: color-mix(in srgb, var(--color-primary-text) 86%, black);
+}
+
+[data-theme="dark"] .meta--signal {
+  color: var(--color-primary-text);
+}
+
+/*
+ * The AI in the wordmark, for the same reason and with the same shape.
+ *
+ * 17px bold blue on the navigation bar. The bar is translucent, so over a dark
+ * page its composited background lands around #ebebec rather than the near
+ * white it resolves to over the rest of the site — and the same colour that
+ * clears AA everywhere else measures 4.4:1 there. 17px bold is below the
+ * large-text threshold, so 4.5 is the bar it has to clear.
+ *
+ * Deepened by 12% on light grounds, which takes it to 5.4:1 against the worst
+ * case and leaves it unmistakably the brand blue.
+ */
+.mark__q {
+  color: color-mix(in srgb, var(--color-primary) 88%, black);
+}
+
+[data-theme="dark"] .mark__q {
+  color: var(--color-primary);
+}
+
+/* ------------------------------ 11. A ROW CENTRES WHEN IT STOPS BEING A ROW
+
+   7. centres the collapsed layouts at 720px, which is correct for everything
+   whose columns give way at 720px. These two do not.
+
+   .list__row is 8rem / 1fr / 10rem and drops to a single column at 800px.
+
+   So between 721 and 800 the row had already become a stack while still being
+   told to align left, which left the label stranded against the left edge on a
+   line of its own, under a centred heading.
+
+   .exrow was changed here too and the change was wrong. It looks like the same
+   case — a wide row with a narrow first column — but at 860px it goes from four
+   columns to three (2.75rem / 1fr / 2.5rem) and stays a row all the way down.
+   It never becomes a stack, so its left edge never stops meaning something, and
+   it keeps the alignment 7. gives it. The regression test below found that; the
+   eye did not. Measured at 768px, the width of an iPad held in portrait, the topic
+   label on the article rows sat 655px left of the centre of the line it had to
+   itself. At 1440px, where the column still exists and its left edge still
+   means something, the same label measures -110px and is correct.
+
+   The rule is not a width. It is that a row keeps its column alignment for
+   exactly as long as it has columns. Each query below is therefore pinned to
+   the breakpoint in components.css that takes those columns away, and has to
+   move whenever that one moves.
+   -------------------------------------------------------------------------- */
+
+/* pinned to the .list__row collapse in components.css */
+@media (max-width: 800px) {
+  .list__row {
+    text-align: center;
+    justify-items: center;
+  }
+}
+
+/* ------------------------------------------- 12. THE UNREACHABLE-FORM NOTICE
+
+   Shown above the enquiry form only while it has no destination.
+
+   Not styled as an error. An error is something that went wrong for the
+   visitor; this is a fact about us, stated before they spend their time. It
+   sits on the page's own surface with the same weight as any other panel, and
+   is legible without being alarming.
+   -------------------------------------------------------------------------- */
+
+.form__notice {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  max-width: 44rem;
+  margin: 0 auto var(--s-6);
+  padding: clamp(1rem, 2vw, 1.375rem) clamp(1.125rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ===========================================================================
+   13. THE FULL CENTRE
+
+   Sections 1–12 centred the text inside each block. This centres the BLOCKS.
+
+   That distinction is the whole reason a measured pass kept reporting the site
+   clean while it plainly was not. The probe compared each run of glyphs to the
+   box immediately around it, so a paragraph sitting perfectly in a column that
+   was itself pushed off the page's centre line measured as correct. Three
+   shapes were doing exactly that, and none of them could ever have been found
+   by looking at text alone:
+
+     - a grid with an empty track, which pushes its filled cells sideways;
+     - a two-column composition, where each column is internally centred and
+       nothing at all sits on the middle of the page;
+     - a list whose marker is pinned to a left edge the text no longer has.
+
+   The earlier exceptions in 4c and 5 — the glossary gutter, the article table's
+   label column, the reading measure — were argued for on their merits and are
+   withdrawn here. They were defensible in isolation and wrong as a whole: the
+   page reads as one composition or it does not, and a handful of blocks holding
+   a different rule is what made the rest look accidental rather than deliberate.
+   =========================================================================== */
+
+/* ------------------------------------------------- 13a. THE ARTICLE TABLE */
+
+/*
+ * 8rem / 1fr / 10rem becomes one centred column.
+ *
+ * The glossary is the clearest case. Its rows fill two of those three tracks,
+ * so a 10rem column of nothing sat to the right of every definition and shoved
+ * 57 terms permanently left of centre — 118px at 1440px, with an empty half of
+ * the screen beside them. Nothing in the markup was wrong; the grid was simply
+ * describing a row that page never had.
+ *
+ * Stacked, both users of this row — the article lists and the glossary — put
+ * every part of themselves on the same centre line, and the empty track cannot
+ * come back because there are no tracks.
+ */
+.list {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.list__row,
+.list__row:hover {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  justify-items: center;
+  text-align: center;
+}
+
+.list__note {
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------- 13b. THE READING COLUMN */
+
+/*
+ * A phantom third track, the width of the contents rail.
+ *
+ * The article sat in the right-hand cell of `15rem / 1fr`, which centres it in
+ * the space LEFT OVER rather than on the page. Adding an empty track of the
+ * same width on the other side makes the middle track symmetrical, so the
+ * measure lands on the page's own centre line.
+ *
+ * Done this way rather than by taking the contents rail out of the flow,
+ * because `position: sticky` does not survive being absolutely positioned, and
+ * the rail following the reader down a long article is the entire point of it.
+ */
+@media (min-width: 1040px) {
+  .reading {
+    grid-template-columns: 15rem minmax(0, 1fr) 15rem;
+  }
+}
+
+.reading__body {
+  margin-inline: auto;
+}
+
+/*
+ * The prose itself.
+ *
+ * Centred body text has no fixed left edge, so the eye hunts for the start of
+ * each line and the cost compounds down the paragraph. That is a real cost and
+ * it is why 5. held this column back through three passes.
+ *
+ * It is centred now because it was asked for directly, and the measure is the
+ * thing that decides whether it works: 40rem is short enough that the return
+ * sweep stays small. If it ever reads badly, `text-align: left` on this one
+ * rule returns the article body alone, and nothing else moves.
+ */
+.reading__body,
+.reading__body p,
+.reading__body li,
+.reading__body .prose,
+.reading__body .prose p,
+.prose,
+.prose p {
+  text-align: center;
+}
+
+/* ----------------------------------------------------- 13c. BULLETED LISTS */
+
+/*
+ * The marker has to travel with the words.
+ *
+ * These lists were centred as a block with their rows left-aligned inside —
+ * the standard answer, and the right one while the block around them was also
+ * a column. Inside a centred card it reads as the one thing that missed.
+ *
+ * Both marker styles here are pinned to a left edge: .stagecard__list draws an
+ * absolutely positioned square at left: 0, and .dpane__list uses a flex row
+ * that packs from the start. Centring the text alone would have left the
+ * markers behind in a column of their own. Made inline and packed to the
+ * centre, marker and text move together.
+ */
+.stagecard__list,
+.tkw__list,
+.cmp__list,
+.phase__out,
+.prose ul,
+.prose ol,
+.builds {
+  display: grid;
+  text-align: center;
+}
+
+.stagecard__list li {
+  padding-left: 0;
+}
+
+.stagecard__list li::before {
+  position: static;
+  display: inline-block;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.dpane__list {
+  display: grid;
+  text-align: center;
+}
+
+.dpane__list li {
+  justify-content: center;
+}
+
+/* ------------------------------------------------ 13d. TWO-COLUMN BANDS */
+
+/*
+ * The process stages were 0.9fr / 1.1fr: the stage name and its argument on
+ * one side, its three cards on the other, each half centred within itself and
+ * neither anywhere near the middle of the page. Stacked, the band reads down
+ * the centre — name, argument, then the cards beneath it.
+ *
+ * The alternating `data-side="right"` order becomes meaningless once there is
+ * one column, and is left alone rather than removed: it costs nothing and
+ * still applies at the widths where the grid has not collapsed... which, after
+ * this, is none. It is neutralised here rather than deleted so the component
+ * that writes the attribute does not have to change.
+ */
+.stageband__inner {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-7);
+  justify-items: center;
+}
+
+.stageband[data-side="right"] .stageband__head {
+  order: 0;
+}
+
+.stageband__head .lede {
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
+/* ===========================================================================
+   14. THE REMAINING TWO-COLUMN BANDS
+
+   13d stacked the process stages. These are the same shape everywhere else it
+   appears, found by listing every fixed multi-track grid in the stylesheets
+   rather than by looking for it page by page:
+
+     .split          ten pages — argument on one side, a card on the other
+     .diagram        the process and system diagrams
+     .belief         /about
+     .refuse__item   /about
+     .step           /about and the homepage
+
+   Each is a band divided in two, with each half centred inside itself and
+   nothing at all on the middle of the page. On /technology the effect is easy
+   to name: the call to action sits in the exact centre of the left half, which
+   is 300px left of the centre of the screen it is on.
+
+   Left out on purpose, and each for a reason that is not "it looked fine":
+
+     .foot__cols   the footer is a left-aligned index of links, and <main> is
+                   where the centred composition begins — see 4c.
+     .exrow
+     .tkw__list li
+     .apat__head   row structures, not bands: a narrow index or marker column
+                   beside its content, which is one line, not two halves.
+     .hero__grid   the homepage hero is a full-viewport composition over a live
+                   3D environment, and its layout is load-bearing for the type
+                   sitting clear of the render. Changing it is a design
+                   decision about the signature of the site, not an alignment
+                   correction, so it is not made here.
+   =========================================================================== */
+
+.split,
+.diagram,
+.belief,
+.refuse__item,
+.step {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+/*
+ * Measures, now that each half has the full width to spread into.
+ *
+ * Without these the copy that used to wrap at half a band runs the whole way
+ * across, and a centred line eighty characters long is harder to read than the
+ * left-aligned one it replaced. Capping the measure and centring the cap is
+ * what makes the stacked version an improvement rather than a trade.
+ */
+.split > *,
+.belief > *,
+.refuse__item > *,
+.step > * {
+  max-width: min(100%, 46rem);
+  margin-inline: auto;
+}
+
+/* The diagram keeps its own width: it is a figure, not a measure of text. */
+.diagram > * {
+  margin-inline: auto;
+}
+
+/* ===========================================================================
+   15. THE HOMEPAGE HERO
+
+   14 left this alone and said why: the hero is a full-viewport composition over
+   a live 3D environment, and its layout is load-bearing for keeping the type
+   clear of the render. That was the right call while it was the only such
+   decision on the page. It stopped being right once every other band on the
+   site was centred, because the hero then became the one screen holding a
+   different rule — and it is the first screen anyone sees.
+
+   Measured before this change, at 1440px: the headline was already centred on
+   the page, the chip row above it sat flush against the left margin, and the
+   two call-to-action buttons underneath sat at 685px against a page centre of
+   1000. A centred headline with a left-aligned label above it and the buttons
+   315px off to one side is exactly the half-corrected shape 4b was written to
+   describe, on the most-seen screen of the site.
+
+   WHAT IS NOT CHANGED: the 3D world, the scrim, the grade, or any of the
+   colour work. This moves type on the page and nothing else.
+
+   THE SENTENCE THAT USED TO BE HERE WAS WRONG. It claimed the type is white on
+   the dark half of the render, which is what every screenshot of this hero
+   showed — because those screenshots were taken with SwiftShader, and
+   SwiftShader draws a different scene. On a real GPU the world is a pale sky
+   over green terrain, the type is near-black, and the question was never
+   whether moving it left a dark ground but whether it moved onto a darker one.
+
+   Measured on a d3d11 render, sampling the lightest decile of the pixels
+   actually behind each run of type — the worst case, not the average:
+
+     eyebrow 7.82:1 (needs 4.5)   headline 18.42 (3)   lede 20.95 (3)
+     buttons 19.28 / 19.31 (3)    coords rail 18.62 (4.5)
+     readouts 19.05-19.16 (3)
+
+   and again at 1366x768, where the height query below shrinks the headline:
+   every line still passes, worst margin +2.99 over its own bar.
+   =========================================================================== */
+
+.hero__inner,
+.hero__label,
+.hero__title,
+.hero__copy {
+  text-align: center;
+}
+
+.hero__label {
+  justify-content: center;
+}
+
+/*
+ * The copy block and the readout stack, one under the other.
+ *
+ * They were 1fr / 368u with the buttons living in the left cell, which is why
+ * they measured 315px off centre: they were centred, but inside half a screen.
+ */
+.hero__grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: max(2rem, calc(44 * var(--u)));
+  justify-items: center;
+}
+
+.hero__copy {
+  margin-inline: auto;
+}
+
+/*
+ * The status rail keeps its two ends.
+ *
+ * The capability list and "scroll to enter" are a status bar pinned to the
+ * bottom edge of the viewport, not a composition: the two ends carry different
+ * kinds of information and reading them as one centred line would lose that.
+ * It is the same reasoning that leaves the footer's link columns alone in 4c.
+ */
+
+/*
+ * The readout stack becomes a readout ROW — and this is a correction.
+ *
+ * Stacking .hero__grid put the three readouts under the buttons in a column,
+ * and measured at 1440x900 the hero grew from a viewport-height composition to
+ * 1190px inside a 900px window. The "scroll to enter" rail — the whole device
+ * that tells a visitor this screen is an entrance — ended up 217px below the
+ * fold, which is worse than the off-centre layout it replaced.
+ *
+ * Laid out as a centred row they take one band instead of three, the hero
+ * returns to the viewport, and nothing moves off the centre line. Each card
+ * also stops being a full-width bar with its label and value pushed to
+ * opposite ends, which is what `space-between` did to them at that width.
+ */
+.hero__panel {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
+  justify-content: center;
+  gap: max(0.75rem, calc(14 * var(--u)));
+}
+
+.hero__panel .readout {
+  justify-content: center;
+  gap: max(0.5rem, calc(10 * var(--u)));
+}
+
+/* Below the width where three cards fit on one line, they stack again — a row
+   that wraps mid-card is worse than a column. */
+@media (max-width: 860px) {
+  .hero__panel {
+    grid-auto-flow: row;
+  }
+}
+
+/*
+ * Reclaiming the height the second column used to absorb.
+ *
+ * Beside the copy, the readouts cost nothing vertically. Underneath it they
+ * cost their own height plus a gap, and the hero went 175px past a 900px
+ * viewport. These trim the rhythm that was tuned for a layout with a column to
+ * spare — the gap above the readouts, the space above the block, and the
+ * padding inside each card, which was sized for a tall narrow stack rather
+ * than a wide short row.
+ *
+ * Verified by measurement rather than by eye: the hero has to come back inside
+ * innerHeight at 1440x900, which is the case this broke.
+ */
+.hero__grid {
+  margin-top: max(1.25rem, calc(26 * var(--u)));
+  gap: max(1rem, calc(20 * var(--u)));
+}
+
+.hero__panel .readout {
+  padding: max(0.6rem, calc(11 * var(--u))) max(0.9rem, calc(18 * var(--u)));
+}
+
+.hero__foot {
+  margin-top: max(1.25rem, calc(28 * var(--u)));
+  padding-top: max(0.85rem, calc(18 * var(--u)));
+}
+
+/*
+ * SHORT VIEWPORTS.
+ *
+ * The hero is sized from viewport WIDTH — `--u` is a width unit, and the
+ * headline is 116 of them. That was safe while the readouts sat in a second
+ * column and cost no height. Stacked, the composition has a floor of about
+ * 958px, and a 1366x768 laptop is a very common screen: the "scroll to enter"
+ * rail ends up below the fold on it.
+ *
+ * So the type now answers to height as well as width. Only on screens short
+ * enough to need it, and only the headline and the measure around it — the
+ * call to action stays exactly where it is, because that is the one thing that
+ * must never be traded for a composition.
+ *
+ * 13ch also widens here: the cap exists to keep the third line clear of the
+ * terrain on the right of the render, and a smaller face reaches that line
+ * later.
+ */
+@media (min-width: 861px) and (max-height: 940px) {
+  .hero__title {
+    font-size: calc(92 * var(--u));
+    max-width: 16ch;
+  }
+
+  .hero__copy {
+    font-size: max(1rem, calc(21 * var(--u)));
+  }
+
+  .hero__label {
+    margin-bottom: max(1rem, calc(22 * var(--u)));
+  }
+}
+
+@media (min-width: 861px) and (max-height: 800px) {
+  .hero__title {
+    font-size: calc(78 * var(--u));
+    max-width: 19ch;
+  }
+}

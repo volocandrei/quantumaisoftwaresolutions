@@ -1,0 +1,238 @@
+/* ===========================================================================
+   EDITORIAL — the reading experience.
+
+   Progress bar, takeaways, contents, pull quote and the article measure.
+
+   The governing constraint on this file is that a two-thousand-word technical
+   piece has to be readable end to end without the design asking for attention.
+   Everything here is either navigation (progress, contents) or a landing place
+   for the eye (takeaways, pull quote). There is no ornament.
+   =========================================================================== */
+
+/* ------------------------------------------------------------- PROGRESS */
+
+.readbar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: var(--z-nav);
+  pointer-events: none;
+  background: transparent;
+}
+
+/* The chromatic sweep, revealed by scaleX rather than animated width — width
+   is a layout property and would relayout the bar on every scroll frame. */
+.readbar__fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--read, 0));
+  background: var(--chroma-sweep);
+  background-size: 300% 100%;
+  animation: chroma-slide calc(var(--chroma-cycle) * 1.4) linear infinite;
+}
+
+@keyframes chroma-slide {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* ------------------------------------------------------- PREREQUISITE */
+
+.prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin: var(--s-6) 0 0;
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--color-background-alt);
+  border-left: 3px solid var(--color-primary);
+  max-width: 42rem;
+}
+
+.prereq__k {
+  font: 600 9px/1.6 var(--machine);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.prereq a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 500 var(--t-sm) / 1.4 var(--display);
+  color: var(--color-primary-text);
+}
+
+.prereq a .btn__arrow {
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.prereq a:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
+/* -------------------------------------------------------- TAKEAWAYS */
+
+.tkw {
+  position: relative;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  max-width: 54rem;
+}
+
+.tkw__list {
+  list-style: none;
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+
+.tkw__list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: baseline;
+  font: 400 var(--t-body) / 1.5 var(--ui);
+  color: var(--color-text);
+}
+
+.tkw__n {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.12em;
+  color: var(--color-primary-text);
+}
+
+/* ---------------------------------------------------------- READING */
+
+/*
+ * Contents beside the prose on desktop, absent on mobile. A sticky sidebar on a
+ * phone is a lecture about how long the article is, delivered while the reader
+ * is trying to read it.
+ */
+.reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+@media (min-width: 1040px) {
+  .reading {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+.toc {
+  display: none;
+}
+
+@media (min-width: 1040px) {
+  .toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--bar) + var(--s-6));
+    align-self: start;
+  }
+}
+
+.toc ol {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+  border-left: 1px solid var(--color-line);
+}
+
+.toc a {
+  display: block;
+  padding: 0.4rem 0 0.4rem var(--s-4);
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  font: 400 var(--t-sm) / 1.35 var(--ui);
+  color: var(--color-text-subtle);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out);
+}
+
+.toc a:hover {
+  color: var(--color-text);
+  border-left-color: var(--color-primary);
+}
+
+/* The article measure. Wider than the site default, because technical prose
+   with long compound nouns in it reads badly at 60 characters. */
+.reading__body {
+  max-width: 40rem;
+}
+
+.reading__body .prose p {
+  font-size: var(--t-body);
+  line-height: 1.72;
+}
+
+/* A heading that has been jumped to from the contents needs to clear the
+   floating navigation bar, or it lands underneath it. */
+.reading__h {
+  scroll-margin-top: calc(var(--bar) + var(--s-6));
+}
+
+/* ------------------------------------------------------------ PULL QUOTE */
+
+/*
+ * The only decorative element on the page, and it earns its place by giving
+ * the eye somewhere to land in two thousand words of even grey. Set in the
+ * display face at a size that breaks the column deliberately.
+ */
+.pull {
+  position: relative;
+  margin: var(--s-9) 0 var(--s-8);
+  padding: 0 0 0 clamp(1.25rem, 3vw, 2rem);
+  font: 400 clamp(1.35rem, 2.6vw, 1.85rem) / 1.24 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  max-width: 34rem;
+}
+
+/* A chromatic rule down the left edge rather than quotation marks. Marks at
+   this size become the loudest thing in the article. */
+.pull__mark {
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  bottom: 0.25em;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--chroma-sweep);
+  background-size: 100% 300%;
+  animation: chroma-drop calc(var(--chroma-cycle) * 1.8) linear infinite;
+}
+
+@keyframes chroma-drop {
+  to {
+    background-position: 0 300%;
+  }
+}
+
+/* ------------------------------------------------------- REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .readbar__fill,
+  .pull__mark {
+    animation: none;
+  }
+
+  .prereq a:hover .btn__arrow {
+    transform: none;
+  }
+}

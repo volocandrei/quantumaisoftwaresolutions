@@ -1,0 +1,2733 @@
+/* ===========================================================================
+   A NOTE ON `repeat(auto-fit, minmax(min(100%, X), 1fr))`
+   ---------------------------------------------------------------------------
+   The `min(100%, …)` appears on every auto-fit grid in this project and is not
+   a flourish. A minmax() whose MINIMUM exceeds its container does not shrink to
+   fit — the track keeps that width and the page scrolls sideways.
+
+   At a 320px viewport, inside a shell with gutters, the content box is nearer
+   280px. Grids declared `minmax(24rem, 1fr)` (384px) and `minmax(21rem, 1fr)`
+   (336px) were therefore wider than the screen on the work archive, the
+   homepage and the doctrine pages. Measured, not theorised: horizontal scroll
+   on 8 of 17 routes at 320px.
+
+   Capping the minimum at 100% of the container removes the floor exactly when
+   the container is narrower than it, and changes nothing at any width where the
+   floor already fits.
+   =========================================================================== */
+
+/* ===========================================================================
+   COMPONENTS — the unified UI language
+
+   Light-first and physical. Surfaces are white and elevated, controls are
+   vivid, curves are generous. Everything reads from semantic tokens, so the
+   same components render correctly inside a dark band with no branching.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   BUTTONS
+
+   The primary CTA is a filled, vivid, tactile object — never a dark or grey
+   rectangle. Hover lifts and deepens the colour; active compresses. The shadow
+   is tinted with the button's own hue rather than being a neutral drop shadow
+   or a glow, which is what makes it read as a physical control in coloured
+   light rather than as a neon sign.
+   --------------------------------------------------------------------------- */
+/*
+ * BUTTONS — substantial rather than merely present.
+ *
+ * The previous control was 11px uppercase mono in a 17px-tall padding box. It
+ * read as a tag, and on a page whose headline is 136px that is not a call to
+ * action, it is a footnote with a border.
+ *
+ * The face moves from mono to the interface family at 550 weight. Mono
+ * uppercase is the right register for a *label* — a readout key, a section
+ * eyebrow — and the wrong one for the single thing on the screen a visitor is
+ * meant to press. Tracking drops from 0.12em to 0.06em accordingly: wide
+ * tracking is what makes small type legible, and this type is no longer small.
+ */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-family: var(--ui);
+  font-size: clamp(0.875rem, 0.84rem + 0.16vw, 0.9375rem);
+  font-weight: 550;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1.25rem 2.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2);
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--shadow-1);
+  transition-duration: 80ms;
+}
+
+.btn__arrow {
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.btn:hover .btn__arrow {
+  transform: translateX(5px);
+}
+
+/* The vivid one. */
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: transparent;
+  box-shadow: var(--shadow-primary);
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-primary-hover);
+}
+
+.btn--primary:active {
+  box-shadow: var(--shadow-primary);
+}
+
+/* Outlined on the page's own ground: used beside a primary, never instead. */
+.btn--quiet {
+  background: transparent;
+  border-color: var(--color-line-strong);
+  color: var(--color-text-muted);
+  box-shadow: none;
+}
+
+.btn--quiet:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2);
+}
+
+.btn--sm {
+  padding: 0.75rem 1.25rem;
+  font-size: var(--t-micro);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-1);
+}
+
+/* A text link that moves in the direction it sends you. */
+.tlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--d-base) var(--ease-out);
+}
+
+.tlink:hover {
+  border-bottom-color: var(--color-primary);
+}
+
+.tlink span:last-child {
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.tlink:hover span:last-child {
+  transform: translateX(4px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-7);
+}
+
+/* ---------------------------------------------------------------------------
+   SURFACES
+
+   A white card is an elevated physical object, not `background: white`. Border
+   plus contact shadow plus ambient shadow; generous radius.
+   --------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.panel--lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-4);
+}
+
+.panel--glass {
+  background: var(--color-glass);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+/* A panel that carries its accent as a colour field rather than a hairline.
+   Used for the one or two cards per page that should read as vivid objects. */
+.panel--vivid {
+  background: linear-gradient(
+    140deg,
+    var(--color-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 82%, black) 100%
+  );
+  border-color: transparent;
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.panel--vivid .meta,
+.panel--vivid .micro,
+.panel--vivid .prose,
+.panel--vivid .panel__body {
+  color: color-mix(in srgb, var(--color-on-primary) 78%, transparent);
+}
+
+.panel--vivid h2,
+.panel--vivid h3,
+.panel--vivid .panel__title {
+  color: var(--color-on-primary);
+}
+
+.panel__index {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+}
+
+.panel__title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--color-text);
+  margin-top: var(--s-3);
+}
+
+.panel__body {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  margin-top: var(--s-3);
+}
+
+/* --- Card grids -----------------------------------------------------------
+   Spaced elevated cards rather than a hairline mesh. The old container-with-
+   gaps technique also painted any unfilled grid area as a solid slab of line
+   colour, which read as a rendering bug. */
+/*
+ * THE MESH, AND WHY THE MODIFIER NAMES USED TO BE WRONG.
+ *
+ * These were `repeat(auto-fit, minmax(min(100%, 20rem), 1fr))` and friends, which sets a
+ * minimum track width and then fits as many as will go. At a 1216px shell that
+ * is not the number in the class name — it is one more, in every case:
+ *
+ *   .mesh--2   20rem min  ->  3 columns   (4 cards rendered 3 + 1)
+ *   .mesh--3   16rem min  ->  4 columns   (6 cards rendered 4 + 2)
+ *   .mesh--4   13rem min  ->  5 columns   (8 cards rendered 5 + 3)
+ *
+ * So every one of the fifteen grids on the site was laying out with an orphan
+ * row, and the class names were describing something the CSS never did.
+ *
+ * The fix is one term. auto-fit fits as many tracks of the minimum width as it
+ * can, so raising that minimum to "one Nth of the row" caps the count at N:
+ *
+ *   max(--mesh-min, (100% - (N - 1) * gap) / N)
+ *
+ * Above the width where N columns still clear --mesh-min, the second term wins
+ * and there are exactly N. Below it, --mesh-min wins and auto-fit steps down to
+ * three, then two, then one on its own. Same breakpoint-free responsiveness,
+ * with a ceiling — and the ceiling is now the number in the name.
+ *
+ * The gap is a custom property rather than a literal because the formula has to
+ * subtract the exact gap the grid is using. Two independent clamp() expressions
+ * that are required to stay equal is a bug waiting for someone to tune one.
+ */
+.mesh {
+  --mesh-gap: clamp(0.75rem, 1.4vw, 1.125rem);
+  --mesh-cols: 2;
+  --mesh-min: 20rem;
+
+  display: grid;
+  gap: var(--mesh-gap);
+  margin-top: var(--s-8);
+  /*
+   * The `min(100%, ...)` is not decoration — it is what stops the grid
+   * overflowing its own container.
+   *
+   * --mesh-min is 20rem, which is 320px, which is exactly the narrowest
+   * viewport this site supports. Inside a shell with gutters the content box
+   * there is nearer 280px, and a minmax() whose minimum exceeds its container
+   * does not shrink to fit: the track stays 320px and the page scrolls
+   * sideways. Measured at a 320px viewport, every page carrying a mesh was
+   * doing it.
+   *
+   * Capping the track minimum at 100% of the container removes the floor
+   * exactly when the container is narrower than it, and changes nothing at any
+   * width where the floor already fits.
+   */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--mesh-min),
+          calc(
+            (100% - (var(--mesh-cols) - 1) * var(--mesh-gap)) / var(--mesh-cols)
+          )
+        )
+      ),
+      1fr
+    )
+  );
+}
+
+.mesh--2 {
+  --mesh-cols: 2;
+  --mesh-min: 20rem;
+}
+
+.mesh--3 {
+  --mesh-cols: 3;
+  --mesh-min: 16rem;
+}
+
+.mesh--4 {
+  --mesh-cols: 4;
+  --mesh-min: 13rem;
+}
+
+.mesh__cell {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: clamp(1.5rem, 2.6vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+a.mesh__cell:hover,
+.mesh__cell--hot:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-line));
+}
+
+.mesh__cell:hover .mesh__go {
+  transform: translateX(4px);
+  color: var(--color-primary-text);
+}
+
+.mesh__go {
+  margin-top: auto;
+  padding-top: var(--s-4);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out);
+}
+
+/* Selected cells carry their category as a vivid surface. Used on a minority
+   of cards to create the white → colour → white rhythm. */
+.mesh__cell--vivid {
+  background: linear-gradient(
+    140deg,
+    var(--color-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 84%, black) 100%
+  );
+  border-color: transparent;
+  box-shadow: var(--shadow-primary);
+}
+
+.mesh__cell--vivid .panel__index {
+  color: color-mix(in srgb, var(--color-on-primary) 72%, transparent);
+}
+
+.mesh__cell--vivid .panel__title {
+  color: var(--color-on-primary);
+}
+
+.mesh__cell--vivid .panel__body {
+  color: color-mix(in srgb, var(--color-on-primary) 80%, transparent);
+}
+
+.mesh__cell--vivid:hover {
+  box-shadow: var(--shadow-primary-hover);
+}
+
+/* Subtle-on-white becomes invisible on a saturated fill. Every muted role
+   inside a vivid surface is re-expressed as translucent on-primary. */
+.mesh__cell--vivid .mesh__go,
+.panel--vivid .mesh__go {
+  color: color-mix(in srgb, var(--color-on-primary) 72%, transparent);
+}
+
+.mesh__cell--vivid:hover .mesh__go {
+  color: var(--color-on-primary);
+}
+
+.mesh__cell--vivid .tag,
+.panel--vivid .tag {
+  color: var(--color-on-primary);
+  background: color-mix(in srgb, var(--color-on-primary) 18%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   STATUS & MARKERS
+   --------------------------------------------------------------------------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-1);
+  padding: 0.4rem 0.85rem;
+}
+
+.chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip__dot--live {
+    animation: pulse 2.6s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+/* Content that is structurally real but factually unverified. The brief forbids
+   inventing clients, metrics and results, so anything awaiting real input is
+   labelled rather than fabricated. */
+.todo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-warning) 72%, black);
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 55%, transparent);
+  border-radius: var(--r-sm);
+  padding: 0.35rem 0.7rem;
+}
+
+[data-theme="dark"] .todo {
+  color: var(--color-warning);
+}
+
+/* ---------------------------------------------------------------------------
+   NAVIGATION — floating white bar
+   --------------------------------------------------------------------------- */
+.nav {
+  position: fixed;
+  top: var(--s-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - var(--gutter) * 2);
+  max-width: var(--shell);
+  z-index: var(--z-nav);
+  transition:
+    opacity var(--d-slow) var(--ease-out),
+    transform var(--d-slow) var(--ease-out);
+}
+
+.nav[data-hidden="true"] {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-140%);
+  pointer-events: none;
+}
+
+.nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  height: var(--bar);
+  padding-inline: var(--s-3) var(--s-3);
+  padding-left: var(--s-5);
+  background: var(--color-glass-strong);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-3);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.mark__q {
+  color: var(--color-primary-text);
+}
+
+.mark__sub {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+/*
+ * NAVIGATION — one step more confident, not oversized.
+ *
+ * Moved off the mono face for the same reason as the buttons: these are places
+ * to go, not system output. Kept small and kept uppercase so the chromatic CTA
+ * at the end of the bar remains the focal point, which is the one thing the
+ * navigation must not take from it.
+ */
+.nav__link {
+  position: relative;
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--r-pill);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    background var(--d-fast) var(--ease-out);
+}
+
+.nav__link:hover,
+.nav__link[data-open="true"] {
+  color: var(--color-text);
+  background: var(--color-background-alt);
+}
+
+/* Proximity response, adapted from the Sylva dock's data-near state (see
+   lib/useDockProximity.ts). The nearest item to the pointer lifts and lightens
+   slightly before the cursor reaches it — the bar anticipates rather than
+   merely reacts.
+
+   Deliberately paint-and-transform only: nothing here changes geometry, so no
+   item can shove its neighbours around and the whole pass stays on the
+   compositor. */
+[data-dock-item] {
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out),
+    background var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out);
+}
+
+[data-dock-item][data-near="true"] {
+  transform: translateY(-2px);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+
+.nav__link[data-near="true"][aria-current="page"] {
+  color: var(--color-primary-text);
+}
+
+.themetoggle[data-near="true"],
+.cmdkey[data-near="true"] {
+  border-color: var(--color-line-strong);
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+}
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.cmdkey {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--color-text-subtle);
+  background: var(--color-background-alt);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-pill);
+  padding: 0.55rem 0.85rem;
+  transition:
+    color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    background var(--d-fast) var(--ease-out);
+}
+
+.cmdkey:hover {
+  color: var(--color-text);
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+.cmdkey__q {
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+/* Theme toggle. Light is the default; this is an explicit switch, not a
+   system-preference follow, because the light experience is the brand. */
+.themetoggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--color-line);
+  background: var(--color-background-alt);
+  color: var(--color-text-muted);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    background var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out);
+}
+
+.themetoggle:hover {
+  color: var(--color-primary-text);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-line));
+  background: var(--color-primary-soft);
+}
+
+.nav__burger {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--color-line);
+  background: var(--color-background-alt);
+}
+
+.nav__burger span {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--color-text);
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.nav__burger span:first-child {
+  transform: translateY(-4px);
+}
+
+.nav__burger span:last-child {
+  transform: translateY(4px);
+}
+
+.nav__burger[aria-expanded="true"] span:first-child {
+  transform: rotate(45deg);
+}
+
+.nav__burger[aria-expanded="true"] span:last-child {
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 1080px) {
+  .nav__links,
+  .nav__right .btn,
+  .nav__right .cmdkey {
+    display: none;
+  }
+
+  .nav__burger {
+    display: flex;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   MEGA MENU — white product surface with colour-coded categories
+   --------------------------------------------------------------------------- */
+.mega {
+  position: absolute;
+  top: calc(var(--bar) + var(--s-3));
+  left: 0;
+  right: 0;
+  z-index: var(--z-mega);
+  background: var(--color-glass-strong);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-4);
+  padding: var(--s-6);
+  transform-origin: top center;
+  animation: mega-in var(--d-base) var(--ease-out);
+}
+
+@keyframes mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mega__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-5);
+}
+
+.mega__group {
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  background: var(--color-primary-soft);
+}
+
+.mega__group > .meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--color-primary-text);
+  padding-bottom: var(--s-3);
+  margin-bottom: var(--s-2);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.mega__item {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  margin-inline: -0.6rem;
+  border-radius: var(--r-sm);
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  transition:
+    background var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out),
+    padding-left var(--d-fast) var(--ease-out);
+}
+
+.mega__item:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding-left: 1rem;
+  box-shadow: var(--shadow-1);
+}
+
+.mega__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+}
+
+@media (max-width: 1180px) {
+  .mega__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   MOBILE SHEET
+   --------------------------------------------------------------------------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  background: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--bar) + var(--s-7)) var(--gutter) var(--s-7);
+  overflow-y: auto;
+  animation: sheet-in var(--d-base) var(--ease-out);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sheet__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
+}
+
+.sheet__sub {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-5);
+}
+
+.sheet__subitem {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+}
+
+.sheet__foot {
+  margin-top: auto;
+  padding-top: var(--s-7);
+}
+
+/* ---------------------------------------------------------------------------
+   COMMAND PALETTE — white product panel
+   --------------------------------------------------------------------------- */
+.palette__veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  background: color-mix(in srgb, var(--n-ink) 42%, transparent);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  padding: clamp(3rem, 14vh, 9rem) var(--gutter) var(--s-6);
+  animation: veil-in var(--d-fast) var(--ease-out);
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.palette {
+  width: 100%;
+  max-width: 40rem;
+  height: fit-content;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-4);
+  overflow: hidden;
+  animation: palette-in var(--d-base) var(--ease-spring);
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.palette__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.palette__input {
+  flex: 1;
+  font-family: var(--machine);
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.palette__input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.palette__list {
+  overflow-y: auto;
+  padding: var(--s-2);
+}
+
+.palette__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-md);
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  transition:
+    background var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+}
+
+.palette__item[data-active="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.palette__item[data-active="true"] .palette__kind {
+  color: color-mix(in srgb, var(--color-on-primary) 75%, transparent);
+}
+
+.palette__kind {
+  margin-left: auto;
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.palette__empty {
+  padding: var(--s-7) var(--s-5);
+  text-align: center;
+  color: var(--color-text-subtle);
+  font-size: var(--t-sm);
+}
+
+.palette__foot {
+  display: flex;
+  gap: var(--s-5);
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-background-alt);
+}
+
+.kbd {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.06em;
+  color: var(--color-text-subtle);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xs);
+  padding: 0.2rem 0.45rem;
+}
+
+/* ---------------------------------------------------------------------------
+   HERO — light environment, dark type, vivid controls
+
+   AUTHORED IN DESIGN UNITS. Every dimension below — type, spacing, the panel
+   column, the control padding, the foot rule — is a multiple of --u, so the
+   whole composition is locked to one number and renders as the same picture at
+   every width rather than as a set of independently-scaling parts.
+
+   The canvas is 1200 units wide (see tokens.css), so at desktop 1u is about
+   1px and each value reads as the pixel size it lands at on a large screen.
+
+   Shared components are re-expressed in units *inside the hero only*. A button
+   that scales with the page everywhere would be wrong — controls need a stable
+   hit target — but inside a fixed composition it has to move with everything
+   else or the lock is broken at exactly the place the eye checks it.
+
+   ONE DELIBERATE EXCEPTION: every text size is max(<rem floor>, <units>).
+   Measured at 575px the unit put the hero body copy at 10.2px, which is the
+   precise failure a width-tied unit invites. The floor costs the ratio lock
+   only at sizes where holding it would mean shipping text nobody can read —
+   the composition stays locked, the words stay legible, and legibility wins.
+   --------------------------------------------------------------------------- */
+/*
+ * The hero is bottom-aligned in a box that is AT LEAST the viewport tall.
+ *
+ * padding-top is load-bearing and was missing: with no top padding and a
+ * content block taller than the remaining space, flex-end overflows upward and
+ * the first line of the composition slides underneath the floating navigation.
+ * That is exactly what the larger type caused.
+ *
+ * Because the constraint is min-height rather than height, the container grows
+ * when the content needs it — so on a short viewport the hero gets taller and
+ * scrolls, which is correct, instead of hiding its own eyebrow.
+ */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding-top: calc(var(--bar) + max(1.5rem, calc(28 * var(--u))));
+  padding-bottom: calc(72 * var(--u));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/*
+ * THE THREEUI IFRAME WRAPPER.
+ *
+ * Copied from @designcodeio/threeui's style.css rather than importing it. That
+ * sheet is 50KB and this is all of it this site uses — see the note in main.tsx
+ * for what the other 49KB contained and why it had to go.
+ *
+ * `.threeui-background` is the class LandingPages.js puts on the element
+ * wrapping the SylvaHero iframe.
+ *
+ * WHAT IS AND IS NOT HERE. The component already sets `position`, `overflow`,
+ * `height` and its own `background` as an INLINE style, which no stylesheet can
+ * outrank. So the only declarations that do anything are the ones it omits:
+ * width, the two min-* zeroes that stop the wrapper refusing to shrink inside a
+ * flex or grid parent, and the stacking context.
+ *
+ * position and overflow are repeated anyway, deliberately: they are part of the
+ * contract this element needs, and if a future version of the package stops
+ * inlining them the hero should not quietly collapse. The background is NOT
+ * repeated — the package inlines #080808 and nothing here could win, so a
+ * declaration pretending otherwise would only mislead the next reader. It is
+ * never visible: the iframe covers the wrapper exactly.
+ */
+.threeui-background {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.threeui-background > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__world {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scene);
+  /*
+   * Explicit, even though the positioned z-index already opens a stacking
+   * context. The duotone below blends, and a blending group is bounded by the
+   * nearest stacking context — so this line is what stops `multiply` reaching
+   * past the scene and darkening the page the hero sits on. Leaving it implicit
+   * would make that containment depend on --z-scene never becoming `auto`.
+   */
+  isolation: isolate;
+}
+
+/*
+ * THE ENTRY FLASH LIVED HERE.
+ *
+ * ThreeUI wraps the scene in its own `.threeui-background` div and gives both
+ * that wrapper and the iframe inside it `background: rgb(8, 8, 8)`. It is a
+ * reasonable default for a component that expects to sit on a dark page, and on
+ * this one it meant a near-black rectangle covering the top of the viewport for
+ * as long as the iframe took to boot — roughly a second on a cold load, longer
+ * on a slow connection. It cleared by itself once the render arrived, which is
+ * why it read as a deliberate two-second intro rather than as a defect.
+ *
+ * It survived several passes at the hero because every layer suspected of
+ * causing it — the canvas grade, the duotone, the scrim, the aurora — sits
+ * ABOVE this element, so removing them changed the colour of the flash without
+ * removing it. Hiding .hero__world removed it entirely, which is what finally
+ * placed it under the iframe rather than over it.
+ *
+ * Transparent rather than a colour, so it inherits whatever the page is behind
+ * it and cannot disagree with either theme.
+ *
+ * `!important` is load-bearing and not laziness. ThreeUI writes the colour as
+ * an INLINE style on both elements — `background: rgb(8, 8, 8)` in the style
+ * attribute — and an inline declaration outranks any selector in a stylesheet.
+ * An important declaration in a stylesheet outranks a normal inline one, which
+ * is the one case where this keyword is the correct tool rather than a way
+ * around specificity. Without it the rule below parses, matches, and loses.
+ *
+ * Measured cold on a GPU, sampled at frame rate: mean viewport luminance fell
+ * to 0.307 with 46.6% of pixels below the dark threshold at ~750ms. With this
+ * rule the same run never drops below 0.9.
+ */
+.hero__world .threeui-background,
+.hero__world iframe {
+  background: transparent !important;
+}
+
+/* The scene reacts to the pointer through a CSS variable written by
+   usePointer, so the parallax costs no React re-render. */
+.hero__world > * {
+  height: 100%;
+  transform: scale(1.06)
+    translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px), 0);
+  transition: transform 1.2s var(--ease-out);
+}
+
+/* ---------------------------------------------------------- THE DUOTONE */
+
+/*
+ * WHERE THE WORLD GETS ITS COLOUR.
+ *
+ * The canvas filter in scripts/prepare-hero.mjs handles tone and form and
+ * deliberately stops there, because `filter: hue-rotate` is the sRGB matrix
+ * approximation: adequate for nudging a cast, wrong for placing a hue, and it
+ * skews the neutrals when pushed far enough to try. So the scene arrives here
+ * high-key and nearly colourless, and the colour is applied from out here where
+ * every value can be named literally.
+ *
+ * Two blends, because a duotone has to treat the two ends of the range
+ * differently and neither mode can do both:
+ *
+ *   multiply  white x C = C, black x C = black — so it tints the BRIGHT areas
+ *             and leaves the dark ones alone. On a scene graded to brightness
+ *             1.94 that is nearly the whole image, which makes this layer the
+ *             sky, the horizon and the lit faces of the terrain.
+ *
+ *   screen    black + C = C, white + C = white — the exact inverse. It lifts
+ *             only what is already dark, so it lands on the crevices, the
+ *             underside of the arch and the deep foliage, and disappears
+ *             completely in the sky. That is why it can carry a saturated cyan
+ *             without the hero turning into a gradient: there is nothing dark
+ *             enough in the top half for it to act on.
+ *
+ * Between them the scene gets cool-blue highlights, a warm sun on the horizon
+ * and coloured light in its shadows, from stops that can be read and changed
+ * rather than from a rotation angle that has to be guessed at.
+ *
+ * PSEUDO-ELEMENTS, NOT A CHILD DIV, and that is not a tidiness preference. A
+ * child would be matched by `.hero__world > *` above and inherit the parallax
+ * transform — and a transform opens a stacking context on the element that
+ * carries it, which would leave these two layers blending against their own
+ * empty background instead of against the scene. The effect would silently
+ * disappear. Pseudo-elements are not matched by that selector and blend
+ * against the isolation group `.hero__world` establishes, which is the iframe.
+ *
+ * --world-tint and --world-glow are the two dials. Dark mode moves both rather
+ * than shipping a second set of gradients.
+ *
+ * THEY WERE AT .92 AND .62, AND THAT WAS WRITTEN FOR A DIFFERENT SCENE. The
+ * paragraph above says the render "arrives here high-key and nearly
+ * colourless", and it did — because the canvas grade in prepare-hero.mjs was
+ * desaturating it to .38 and rotating the remaining chroma 176 degrees off
+ * green. Under those conditions a near-opaque tint was the only colour in the
+ * hero, and it had to be.
+ *
+ * That grade has been corrected and the scene now arrives with its own
+ * material: green moss, ferns, wet stone. A .92 multiply over that does not
+ * tint it, it replaces it. Both dials are now a fifth of their former weight —
+ * enough to pull the highlights toward the brand azure and put coloured light
+ * in the crevices, and not enough to argue with the render underneath.
+ */
+.hero__world::before,
+.hero__world::after {
+  /*
+   * RETIRED. Both layers are kept documented below rather than deleted, because
+   * the reasoning in them is the record of why the hero looked the way it did
+   * for three revisions — but neither paints any more.
+   *
+   * They were written for a scene that arrived colourless, and under that
+   * condition a near-opaque multiply was the only colour in the hero. The
+   * canvas grade that made it colourless is gone, so these two now sit over a
+   * fully rendered mossy world and can only take away from it. A tint over an
+   * image that already has its own material is not a treatment; it is a veil.
+   */
+  display: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Highlights. The vertical run is the sky; the radial is the low sun, placed
+   over the point in the scene where the terrain actually meets it. The warm
+   against cool across that line is what gives a flat render depth. */
+.hero__world::before {
+  mix-blend-mode: multiply;
+  opacity: var(--world-tint, 0.2);
+  background:
+    radial-gradient(
+      78% 44% at 64% 90%,
+      #ffe6b8 0%,
+      rgba(255, 233, 195, 0.42) 42%,
+      rgba(255, 233, 195, 0) 74%
+    ),
+    linear-gradient(
+      177deg,
+      #dae6ff 0%,
+      #dfe9fd 26%,
+      #dfebf8 48%,
+      #fbe9cd 76%,
+      #f0eef4 100%
+    );
+}
+
+/* Shadows. Cyan under the right-hand arch, violet through the left ridge —
+   the two places the scene has any depth left to catch it. */
+.hero__world::after {
+  mix-blend-mode: screen;
+  opacity: var(--world-glow, 0.24);
+  background:
+    radial-gradient(
+      50% 42% at 79% 60%,
+      rgba(0, 190, 220, 0.34) 0%,
+      rgba(0, 190, 220, 0) 70%
+    ),
+    radial-gradient(
+      44% 40% at 20% 74%,
+      rgba(122, 59, 255, 0.26) 0%,
+      rgba(122, 59, 255, 0) 72%
+    ),
+    radial-gradient(
+      100% 14% at 50% 78%,
+      rgba(255, 209, 102, 0.22) 0%,
+      rgba(255, 209, 102, 0) 76%
+    );
+}
+
+/* ------------------------------------------------------------- THE AURA */
+
+/*
+ * The site's own aurora field, reused rather than reinvented, sitting between
+ * the graded world and the scrim.
+ *
+ * It runs on `soft-light` here instead of flat opacity, and that is the whole
+ * reason it can be in the hero at all. Flat opacity over a rendered scene reads
+ * as three coloured films laid on a photograph; soft-light pushes hue without
+ * moving luminance much, so it reads as coloured light in the air of the scene
+ * — and it cannot meaningfully lower the contrast the black headline depends
+ * on, which flat opacity at this size certainly would.
+ *
+ * The default lobe positions in spatial.css put the first one top-left, which
+ * on this page is directly behind the H1. All three are repositioned into the
+ * right and lower thirds, where the terrain is and where no type goes.
+ *
+ * The default HUES are replaced too, and that is not a preference. The standard
+ * field runs blue / pink / green, which is correct for a white section where
+ * the three lobes read as separate points of light. Over a continuous scene
+ * they overlap instead, and blue plus pink resolves to a single flat lavender
+ * across the whole upper right — the "it stopped being light in a room and
+ * became a gradient background" failure the doctrine in colour.css names.
+ *
+ * These three are a landscape instead of a spectrum: azure high, cyan through
+ * the haze band, amber low where the sun is. Warm below and cool above is the
+ * oldest depth cue there is, and it happens to be exactly the brand's own blue
+ * and cyan doing it.
+ */
+
+/*
+ * The document inside the iframe is graded light (see scripts/prepare-hero.mjs).
+ * Dark mode re-darkens the same graded source from out here rather than
+ * shipping a second grade, so the two modes can never drift apart.
+ *
+ * On the scene wrapper rather than on .hero__world, because `filter` applies
+ * down the whole subtree: set one level up it would darken the duotone as well
+ * as the render, and the duotone is what is supposed to be doing the darkening.
+ *
+ * 0.39 rather than the old 0.32 because the base grade's brightness came down
+ * from 2.35 to 1.94; the product is held at roughly the same place.
+ */
+[data-theme="dark"] .hero__world > * {
+  filter: brightness(0.39) contrast(1.32) saturate(0.95);
+}
+
+/* Both of the rules that stood here are gone rather than commented out.
+   One retuned the duotone for dark mode and the other reblended the hero
+   aurora; the duotone no longer paints and the aurora element no longer
+   exists, so they addressed nothing. Dead CSS that reads as intent is worse
+   than none — the next person to open this file would have spent time working
+   out why neither had any effect. */
+
+/* --------------------------------------------------- WHEN THERE IS NO GL
+
+   FALLBACK — what the hero is when the browser cannot draw the world.
+
+   Nothing here used to ask. A visitor whose browser refuses a WebGL context
+   got a full viewport of empty gradient where the site's whole visual argument
+   should be, having first downloaded ~600KB of Three.js to produce it. That is
+   not exotic: GPU blocklists, virtual machines and remote desktops, enterprise
+   policy, old hardware, and privacy tooling that disables WebGL on purpose. See
+   lib/webgl.ts — the frame is not mounted at all in this state, so the download
+   does not happen either.
+
+   THIS IS NOT AN IMITATION OF THE TERRAIN. A CSS ridge line pretending to be
+   the render would be a worse lie the better it got, and it would look cheapest
+   on exactly the low-end hardware that lands here. The fallback is the site's
+   own chromatic field instead — the same palette, the same low sun, the same
+   warm-against-cool across the horizon that gives the real scene its depth, and
+   no pretence of being a photograph of somewhere.
+
+   The duotone is switched off rather than left running. Its two layers are
+   multiply and screen passes tuned against a graded render; over an authored
+   gradient they would apply the same colours a second time and turn it to mud.
+   The composition below is finished, not a base for something else. */
+.hero[data-scene="unavailable"] .hero__world::before,
+.hero[data-scene="unavailable"] .hero__world::after {
+  display: none;
+}
+
+/* The parallax moves to the layer itself. usePointer writes --px/--py onto
+   .hero__world, so with no child frame to carry the transform this element
+   reads its own variables — the field keeps breathing instead of going inert
+   the moment the scene is gone. */
+.hero[data-scene="unavailable"] .hero__world {
+  transform: scale(1.06)
+    translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px), 0);
+  transition: transform 1.2s var(--ease-out);
+  background:
+    /* the low sun, on the horizon line where the terrain used to meet the sky */
+    radial-gradient(
+      64% 46% at 63% 92%,
+      color-mix(in srgb, var(--p-orange) 34%, transparent) 0%,
+      color-mix(in srgb, var(--p-orange) 10%, transparent) 44%,
+      transparent 72%
+    ),
+    /* cyan haze, right of centre, standing in for the arch */
+    radial-gradient(
+        46% 40% at 80% 58%,
+        color-mix(in srgb, var(--p-cyan) 32%, transparent) 0%,
+        transparent 70%
+      ),
+    /* violet bloom off the top right corner */
+    radial-gradient(
+        58% 46% at 88% 6%,
+        color-mix(in srgb, var(--p-violet) 30%, transparent) 0%,
+        transparent 68%
+      ),
+    /* the azure ceiling, and the ground it sits on */
+    linear-gradient(
+        177deg,
+        color-mix(in srgb, var(--p-blue) 21%, var(--color-background)) 0%,
+        color-mix(in srgb, var(--p-blue) 12%, var(--color-background)) 34%,
+        color-mix(in srgb, var(--p-cyan) 9%, var(--color-background)) 62%,
+        var(--color-background) 100%
+      );
+}
+
+/*
+ * The horizontal veil is dialled back here, and only here.
+ *
+ * Over the live render it is protecting a black headline from a bright canvas
+ * and has to assume the worst case. The fallback field is authored, and its
+ * left third is deliberately background-dominant already — so the same veil
+ * stops buying legibility and starts greying out the only colour in the frame.
+ * Verified against the headline rather than adjusted by eye.
+ */
+.hero[data-scene="unavailable"] .hero__scrim::before {
+  opacity: 0.66;
+}
+
+/* With no render underneath, the aurora is the only thing moving in the frame,
+   so it carries more of the composition than it does over a live scene. */
+.hero[data-scene="unavailable"] > .aurora {
+  --aurora: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero[data-scene="unavailable"] .hero__world {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------ THE SCRIM */
+
+/*
+ * Lifts the graded scene toward the page ground so dark type reads against it,
+ * and lands the bottom edge exactly on the page background.
+ *
+ * Two layers, not one, and the horizontal one is the new half. A single
+ * top-to-bottom veil has to be opaque enough for the worst case — the headline
+ * — everywhere, including over the right third where the arch and the sun are
+ * and where nothing is written. That is what was quietly greying out the best
+ * material in the scene.
+ *
+ * Splitting it lets each axis do one job: the horizontal veil protects the type
+ * column and clears entirely by 74%, the vertical veil handles the seam. The
+ * mix is tinted with the accent rather than being pure white, so the veil cools
+ * the colour underneath instead of desaturating it — a white film over a blue
+ * sky reads as haze, a blue-white film reads as distance.
+ *
+ * The last stop stays exactly var(--color-background). It is the join between
+ * the hero and the page, and any deviation from it shows as a band.
+ */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /*
+   * Four stops rather than three, and the change is where the protection sits
+   * rather than how much of it there is.
+   *
+   * The middle of the scene is now LESS covered — 4% at a third of the way down
+   * instead of 6%, and 30% at 70% instead of 42% at 74% — because the render it
+   * is protecting is a real image now and worth seeing. The bottom is more
+   * covered: 90% by 91%, against roughly 78% before.
+   *
+   * That band is where .hero__foot sits, and it is the only row of type on this
+   * screen with the dense foreground moss directly behind it. Measured on a GPU
+   * capture, the coordinate labels on the left were at 3.90:1 before any of this
+   * work — already under AA, on the old grade — and the scene getting its colour
+   * back would have made that worse rather than better. Protection belongs where
+   * the type is, not spread evenly over an image to defend one thin strip of it.
+   */
+  /*
+   * The vertical layer now does ONE job: the seam where the hero meets the page
+   * under it. Above 76% it is fully transparent.
+   *
+   * It used to open at 44% background across the entire top of the viewport,
+   * which is the wash that was visible on arrival — a filter over the whole
+   * picture, paying for legibility in a place where the scene is bright sky and
+   * the type needed no help at all. The horizontal layer below already protects
+   * the type column, and the bottom band protects the foot row. Those are the
+   * only two places any type sits over the render, so those are the only two
+   * places anything is painted.
+   *
+   * Measured with the canvas grade and the duotone both removed: body copy
+   * 8.59:1, foot labels 5.86:1 and 5.18:1 in light; 7.80:1, 6.64:1 and 7.19:1
+   * in dark. Protection did not have to cover the image to work.
+   */
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 76%,
+    color-mix(in srgb, var(--color-background) 70%, transparent) 91%,
+    var(--color-background) 100%
+  );
+}
+
+/*
+ * The horizontal half, on its own element and masked off before it reaches the
+ * bottom — and the mask is the whole reason it is a separate element.
+ *
+ * As a second background layer on .hero__scrim it painted OVER the vertical
+ * one, including at 100% where the vertical layer is exactly
+ * var(--color-background). Its own left-hand stop is 90% opaque and faintly
+ * tinted, so the last row of the hero came out as background-plus-a-trace-of-
+ * blue on the left and pure background on the right. That is a seam: a
+ * one-pixel step where the hero meets the section under it, along two thirds of
+ * the width. Subtle enough to survive a screenshot and not a code review.
+ *
+ * Masked out by 88% it has stopped acting well before the join, so the bottom
+ * edge is governed by the vertical layer alone and matches the page exactly.
+ */
+.hero__scrim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    color-mix(in srgb, var(--color-background) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-background) 40%, transparent) 40%,
+    transparent 60%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 58%,
+    transparent 88%
+  );
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 88%);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: var(--z-content);
+  width: 100%;
+}
+
+/*
+ * THE HERO LABEL ROW — red box one.
+ *
+ * Two 10px mono fragments floating above a 136px headline. The scale gap was so
+ * wide the row read as debug output rather than as the first line of the
+ * composition.
+ *
+ * Rebuilt with a floor: the eyebrow never renders below 12px regardless of
+ * viewport, it carries real tracking, and its colour steps up from `subtle` to
+ * `muted` so it sits inside the hierarchy instead of underneath it. The
+ * separator between the three words is drawn rather than typed, because a
+ * typed slash at this weight is a different colour from the letters around it.
+ */
+.hero__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: max(0.875rem, calc(20 * var(--u)));
+  margin-bottom: max(1.5rem, calc(34 * var(--u)));
+}
+
+.hero__label .meta {
+  font-size: max(0.75rem, calc(12.5 * var(--u)));
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+}
+
+.hero__title {
+  font-size: calc(116 * var(--u));
+  font-weight: 600;
+  letter-spacing: var(--tr-display);
+  line-height: 0.88;
+  /* 13ch rather than 15: at 15 the third line ran long enough to collide with
+     the terrain silhouette on the right of the 3D scene. */
+  max-width: 13ch;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.hero__title em {
+  font-family: var(--editorial);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-primary-text);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(368 * var(--u)));
+  gap: calc(80 * var(--u));
+  align-items: end;
+  margin-top: max(2rem, calc(44 * var(--u)));
+}
+
+/*
+ * THE HERO COPY — red box two.
+ *
+ * Was 19 units of muted grey serif at 46 characters, directly beneath a 136
+ * unit headline. Nothing in that sentence is a hierarchy; it is a headline and
+ * then a caption.
+ *
+ * Now: the interface face, 25 units with a 1.125rem floor, near-black, and
+ * 38 characters so it forms a block rather than a paragraph. Shorter measure
+ * also stops it running under the 3D terrain on mid-size viewports.
+ */
+.hero__copy {
+  font-family: var(--ui);
+  color: color-mix(in srgb, var(--color-text) 90%, var(--color-text-muted));
+  font-size: max(1.125rem, calc(25 * var(--u)));
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: var(--tr-body);
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+
+.hero__panel {
+  display: grid;
+  gap: calc(12 * var(--u));
+}
+
+/* Floating white readouts anchored over the world.
+   ───────────────────────────────────────────────────────────────────────────
+   BACKDROP-FILTER RULE — read before adding blur to anything in the hero.
+
+   The ThreeUI reference documents why its own dock carries no backdrop-filter:
+   over a canvas that repaints every frame the backdrop is re-sampled and
+   re-blurred every frame, which its authors measured at ~20 fps off the whole
+   page. These three cards sit permanently over exactly that canvas.
+
+   The blur was also buying nothing. The surface on top of it is 92% opaque
+   white, so at most 8% of the blurred result was ever visible — a full
+   per-frame backdrop re-sample for a difference of a few RGB values.
+
+   Frost is permitted only on small bounded shapes that are NOT over the live
+   scene. Everything over the canvas uses an opaque or near-opaque panel. */
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+  padding: calc(16 * var(--u)) calc(24 * var(--u));
+  background: var(--color-glass-strong);
+  border: 1px solid var(--color-line);
+  border-radius: calc(16 * var(--u));
+  box-shadow: var(--shadow-2);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.readout:hover {
+  transform: translateY(calc(-2 * var(--u)));
+  box-shadow: var(--shadow-3);
+}
+
+/*
+ * The readout rows were 10px against 11px — a difference of one pixel between
+ * the label and the value it labels, which is not a hierarchy. The value now
+ * carries the interface face at body size and real weight, and the key stays
+ * mono and small, so the pair reads as caption-then-fact.
+ */
+.readout__k {
+  font-family: var(--machine);
+  font-size: max(0.6875rem, calc(11 * var(--u)));
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.readout__v {
+  font-family: var(--ui);
+  font-size: max(0.9375rem, calc(16 * var(--u)));
+  font-weight: 550;
+  letter-spacing: var(--tr-body);
+  text-transform: none;
+  color: var(--color-primary-text);
+}
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: max(1rem, calc(24 * var(--u)));
+  margin-top: max(2.25rem, calc(52 * var(--u)));
+  padding-top: max(1.25rem, calc(28 * var(--u)));
+  border-top: 1px solid var(--color-line);
+}
+
+.hero__coords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(1rem, calc(28 * var(--u)));
+}
+
+.hero__coords .micro {
+  font-size: max(0.6875rem, calc(11.5 * var(--u)));
+  letter-spacing: 0.16em;
+}
+
+/*
+ * Each coordinate carries its category colour — the quiet bridge between the
+ * navigation taxonomy and the colour system. The colour is now on the DOT
+ * rather than on the label, and that is a legibility fix rather than a
+ * restyling.
+ *
+ * These labels are 11.5px uppercase mono with 0.16em tracking, sitting on the
+ * one strip of this screen with dense foreground moss behind it. Measured on a
+ * GPU capture against the composited background, --color-primary-text landed at
+ * about 3.9:1 there — under AA, and under it before this work as well as after
+ * it. The category accents are tuned against paper, and this row is not paper.
+ *
+ * The dot is what actually carries the taxonomy signal; the word beside it is
+ * the label. So the dot keeps the accent at full strength, where it is a
+ * decorative element held to 3:1 rather than 4.5:1, and the label takes a text
+ * colour that clears AA against the scene. Nothing is lost visually and the row
+ * becomes readable.
+ */
+.hero__coords [data-accent] {
+  color: var(--color-text-muted);
+}
+
+.hero__coords [data-accent]::before {
+  background: var(--color-primary);
+}
+
+/* "Scroll to enter" — the same strip, the same problem, no accent to preserve. */
+.hero__foot > .micro {
+  color: var(--color-text-muted);
+}
+
+.hero__coords span::before {
+  content: "";
+  display: inline-block;
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  margin-right: calc(8 * var(--u));
+  background: currentColor;
+  vertical-align: middle;
+}
+
+/* Shared components, re-expressed in units for the length of the hero. */
+.hero .micro,
+.hero .meta {
+  font-size: max(0.6875rem, calc(11 * var(--u)));
+}
+
+.hero .chip {
+  font-size: max(0.625rem, calc(10 * var(--u)));
+  gap: calc(8 * var(--u));
+  padding: calc(7 * var(--u)) calc(14 * var(--u));
+}
+
+.hero .chip__dot {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+}
+
+.hero .actions {
+  gap: calc(16 * var(--u));
+  margin-top: calc(48 * var(--u));
+}
+
+.hero .btn {
+  font-size: max(0.6875rem, calc(11 * var(--u)));
+  gap: calc(12 * var(--u));
+  padding: calc(17 * var(--u)) calc(30 * var(--u));
+}
+
+.hero .btn:hover {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+/* The unit re-bases to a narrower canvas here (tokens.css), so the composition
+   zooms rather than shrinking. This rule only changes what cannot be expressed
+   as a scale: the column count and the measure. */
+@media (max-width: 960px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .hero__title {
+    max-width: 12ch;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   SCROLL RAIL
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .rail {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   SYSTEM DIAGRAM
+   --------------------------------------------------------------------------- */
+.diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+  margin-top: var(--s-8);
+}
+
+.dgraph {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  min-height: 26rem;
+}
+
+.dgraph__spine {
+  position: absolute;
+  left: calc(clamp(1.25rem, 3vw, 2rem) + 0.4rem);
+  top: clamp(1.25rem, 3vw, 2rem);
+  bottom: clamp(1.25rem, 3vw, 2rem);
+  width: 2px;
+  border-radius: var(--r-pill);
+  background: var(--color-line);
+  pointer-events: none;
+}
+
+.dgraph__spine-lit {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(
+    180deg,
+    var(--color-secondary),
+    var(--color-primary)
+  );
+  transition: height var(--d-base) var(--ease-out);
+}
+
+.dgraph__rows {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.7rem;
+  height: 100%;
+}
+
+.dgraph__rows:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 10px;
+  border-radius: var(--r-md);
+}
+
+.dnode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem 1.1rem;
+  background: var(--color-background-alt);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--color-text-muted);
+  transition:
+    background var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out),
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.dnode::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 1.3rem;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--color-line);
+  transition: background var(--d-base) var(--ease-out);
+}
+
+.dnode[data-reached="true"]::before {
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.dnode[data-active="true"]::before {
+  background: var(--color-primary);
+}
+
+.dnode:hover {
+  transform: translateX(3px);
+  color: var(--color-text);
+}
+
+.dnode[data-active="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transform: translateX(3px);
+  box-shadow: var(--shadow-primary);
+}
+
+.dnode__idx {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+}
+
+.dnode[data-active="true"] .dnode__idx {
+  color: color-mix(in srgb, var(--color-on-primary) 72%, transparent);
+}
+
+.dnode__name {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dpane {
+  position: sticky;
+  top: calc(var(--bar) + var(--s-7));
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  min-height: 18rem;
+}
+
+.dpane__title {
+  font-size: var(--t-lg);
+  margin-top: var(--s-3);
+}
+
+.dpane__body {
+  color: var(--color-text-muted);
+  margin-top: var(--s-4);
+}
+
+.dpane__list {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.dpane__list li {
+  display: flex;
+  gap: var(--s-3);
+  font-size: var(--t-sm);
+  color: var(--color-text-muted);
+}
+
+.dpane__list li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.55em;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+@media (max-width: 900px) {
+  .diagram {
+    grid-template-columns: 1fr;
+  }
+
+  .dpane {
+    position: static;
+  }
+
+  .dgraph {
+    min-height: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   CAPABILITY EXPLORER
+   --------------------------------------------------------------------------- */
+.explorer {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.exrow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) 3rem;
+  gap: var(--s-5);
+  align-items: center;
+  padding: clamp(1.25rem, 2.2vw, 1.75rem) clamp(1rem, 2vw, 1.75rem);
+  border-radius: var(--r-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.exrow:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-3);
+  transform: translateY(-2px);
+}
+
+.exrow__idx {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+  transition: color var(--d-base) var(--ease-out);
+}
+
+.exrow:hover .exrow__idx {
+  color: var(--color-primary-text);
+}
+
+.exrow__name {
+  font-family: var(--display);
+  letter-spacing: var(--tr-title);
+  font-size: clamp(1.375rem, 1rem + 1.6vw, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.exrow__note {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+}
+
+.exrow__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.tag {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+  border-radius: var(--r-pill);
+  padding: 0.3rem 0.65rem;
+}
+
+.exrow__go {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-pill);
+  background: var(--color-background-alt);
+  color: var(--color-text-subtle);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out);
+}
+
+.exrow:hover .exrow__go {
+  transform: translateX(4px);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* The row has four children — index, name, note block, arrow. Collapsing to
+   three columns without placing them explicitly drops the note block into the
+   2.5rem arrow column, and its tags then push the document wider than the
+   viewport. Each child is therefore positioned by hand below. */
+@media (max-width: 860px) {
+  .exrow {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.5rem;
+    row-gap: var(--s-3);
+  }
+
+  /*
+   * PLACED BY CLASS, NOT BY POSITION.
+   *
+   * These were :nth-child rules, and adding an absolutely positioned glow as
+   * the row's first child shifted every index by one — grid placement ignores
+   * absolute children, but :nth-child counts them. The note block landed in the
+   * 2.5rem arrow column, its tags could not shrink to fit, and the homepage
+   * scrolled sideways at 320px: exactly the failure the note above warns about,
+   * reintroduced by the very selector written to prevent it.
+   *
+   * Class-based placement cannot drift when a child is added.
+   */
+  .exrow__idx {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .exrow__head {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .exrow__go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .exrow__body {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    min-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   WORK ARCHIVE
+   --------------------------------------------------------------------------- */
+.archive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  margin-top: var(--s-8);
+}
+
+.wcard {
+  display: block;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.wcard:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-4);
+}
+
+/* A generated field standing in for project imagery. Procedural on purpose: a
+   stock photograph would be a lie about work that cannot be shown. Each project
+   carries its own accent through data-accent. */
+.wcard__plate {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--color-primary) 92%, black) 0%,
+    color-mix(in srgb, var(--color-secondary) 70%, black) 100%
+  );
+}
+
+.wcard__plate svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--d-slow) var(--ease-out);
+}
+
+.wcard:hover .wcard__plate svg {
+  transform: scale(1.06);
+}
+
+.wcard__meta {
+  position: absolute;
+  left: var(--s-5);
+  top: var(--s-5);
+  right: var(--s-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.wcard__meta .micro {
+  color: inherit;
+}
+
+.wcard__body {
+  padding: var(--s-6);
+}
+
+.wcard__title {
+  font-size: var(--t-md);
+}
+
+.wcard__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+}
+
+/* ---------------------------------------------------------------------------
+   EDITORIAL LISTS
+   --------------------------------------------------------------------------- */
+.list {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.list__row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 10rem;
+  gap: var(--s-5);
+  align-items: baseline;
+  padding: clamp(1.25rem, 2vw, 1.625rem) clamp(1rem, 2vw, 1.5rem);
+  border-radius: var(--r-lg);
+  border: 1px solid transparent;
+  transition:
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    transform var(--d-base) var(--ease-out);
+}
+
+.list__row:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+/*
+ * Both are spans inside one grid cell, and both were inline.
+ *
+ * That is why .list__note carries a margin-top that never applied: an inline
+ * box ignores vertical margin. The rows only ever LOOKED stacked because the
+ * titles in the two original lists were long enough to fill the line, so the
+ * standfirst wrapped onto the next one by accident. Give the same markup a
+ * shorter title — as the service pages' further-reading list does — and the
+ * two run together into one paragraph mid-sentence.
+ *
+ * Declared here rather than in refine.css because that file restyles these two
+ * without touching layout, and the block-ness is structural rather than a
+ * refinement.
+ */
+.list__title,
+.list__note {
+  display: block;
+}
+
+.list__title {
+  font-family: var(--display);
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--color-text);
+  transition: color var(--d-base) var(--ease-out);
+}
+
+.list__row:hover .list__title {
+  color: var(--color-primary-text);
+}
+
+.list__note {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  margin-top: var(--s-2);
+  max-width: 52ch;
+}
+
+@media (max-width: 800px) {
+  .list__row {
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   METRICS
+   --------------------------------------------------------------------------- */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  margin-top: var(--s-8);
+}
+
+.metric__v {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--color-primary-text);
+}
+
+.metric__k {
+  display: block;
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin-top: var(--s-3);
+}
+
+/* ---------------------------------------------------------------------------
+   PROCESS STEPS
+   --------------------------------------------------------------------------- */
+.steps {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--s-5);
+  align-items: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: clamp(1.25rem, 2.4vw, 1.75rem) clamp(1.25rem, 2.4vw, 1.75rem);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.step:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+}
+
+.step__n {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--r-pill);
+  padding: 0.35rem 0.7rem;
+  justify-self: start;
+}
+
+.step__name {
+  font-family: var(--display);
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.step__body {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+}
+
+@media (max-width: 800px) {
+  .step {
+    grid-template-columns: 3.5rem 1fr;
+  }
+
+  .step__body {
+    grid-column: 2;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   FORMS
+   --------------------------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 38rem;
+  margin-top: var(--s-7);
+}
+
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.field__label {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.field__input,
+.field__area,
+.field__select {
+  font-family: var(--ui);
+  font-size: var(--t-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  padding: 0.95rem 1.1rem;
+  width: 100%;
+  transition:
+    border-color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out);
+}
+
+.field__input:focus,
+.field__area:focus,
+.field__select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 4px var(--color-primary-soft),
+    var(--shadow-2);
+}
+
+.field__area {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.field__error {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--color-accent) 88%, black);
+}
+
+.form__status {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  letter-spacing: 0.08em;
+  color: var(--color-success);
+}
+
+/* Selectable option tiles. Selected becomes a vivid, elevated object. */
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--s-3);
+}
+
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  text-align: left;
+  padding: var(--s-4) var(--s-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text-muted);
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out);
+}
+
+.opt:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+}
+
+.opt:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.opt[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: transparent;
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary);
+  transform: translateY(-2px);
+}
+
+.opt__name {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.opt__note {
+  font-size: var(--t-sm);
+  color: var(--color-text-subtle);
+}
+
+.opt[aria-pressed="true"] .opt__name {
+  color: var(--color-on-primary);
+}
+
+.opt[aria-pressed="true"] .opt__note {
+  color: color-mix(in srgb, var(--color-on-primary) 78%, transparent);
+}
+
+/* --- Configurator ---------------------------------------------------------- */
+.config {
+  margin-top: var(--s-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+
+.config__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-6);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-background-alt);
+}
+
+.config__track {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.config__pip {
+  width: 1.75rem;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--color-line-strong);
+  transition: background var(--d-base) var(--ease-out);
+}
+
+.config__pip[data-done="true"] {
+  background: var(--color-primary);
+}
+
+.config__body {
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.config__q {
+  font-size: var(--t-lg);
+  margin-top: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+
+.config__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-6);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-background-alt);
+}
+
+.profile {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.profile__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  background: var(--color-background-alt);
+  border-radius: var(--r-md);
+  padding: var(--s-4) var(--s-5);
+}
+
+.profile__v {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--color-primary-text);
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------------------
+   FOOTER — the dark close
+   --------------------------------------------------------------------------- */
+.foot {
+  padding-block: var(--s-9) var(--s-6);
+  margin-top: var(--s-9);
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+}
+
+.foot__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding-bottom: var(--s-8);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.foot__line {
+  font-family: var(--display);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  max-width: 16ch;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.foot__cols {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: var(--s-6);
+  padding-block: var(--s-8);
+}
+
+.foot__col {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+.foot__link {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
+}
+
+.foot__link:hover {
+  color: var(--color-primary-text);
+  transform: translateX(3px);
+}
+
+.foot__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.foot__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5);
+}
+
+@media (max-width: 900px) {
+  .foot__cols {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   PAGE HEADS & MISC
+   --------------------------------------------------------------------------- */
+.phead {
+  padding-top: calc(var(--bar) + clamp(4rem, 10vw, 8rem));
+  padding-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stray {
+  min-height: 72svh;
+  display: grid;
+  align-content: center;
+}
+
+.trace {
+  font-family: var(--machine);
+  font-size: var(--t-sm);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--s-6);
+  margin-top: var(--s-6);
+  max-width: 40rem;
+  white-space: pre-wrap;
+}
+
+.trace b {
+  color: var(--color-primary-text);
+  font-weight: 600;
+}

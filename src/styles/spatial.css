@@ -1,0 +1,593 @@
+/* ===========================================================================
+   SPATIAL — the third dimension.
+
+   Three things live here:
+
+   1. `[data-tilt]`   surfaces that lean toward the pointer and catch a
+                      specular highlight under it.
+   2. `.orbit`        a real CSS-3D orbit scene: rings on different planes,
+                      satellites that pass behind the core.
+   3. `.tiers`        the architecture stack, rebuilt as layers in genuine Z
+                      rather than an indent pretending to be depth.
+
+   The rule applied throughout: 3D is used where the subject is genuinely
+   spatial. A stack has depth, an orbit has an inside, a card has a surface
+   that light falls on. Nothing here spins because spinning looked good.
+
+   All of it is compositor work — transforms and opacity, no layout, no paint
+   on the main thread — and all of it is switched off under reduced motion and
+   on coarse pointers, where the resting state is a complete design rather
+   than a degraded one.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- TILTING */
+
+/*
+ * The tilt is small on purpose. Above about six degrees a card stops reading
+ * as a surface catching light and starts reading as an object being thrown
+ * around, and the text inside it becomes measurably harder to read because the
+ * baseline is no longer horizontal.
+ */
+[data-tilt] {
+  --tx: 0;
+  --ty: 0;
+  --mx: 50%;
+  --my: 50%;
+  --tilt-max: 4.5deg;
+  --tilt-lift: 10px;
+
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateY(calc(var(--tx) * var(--tilt-max)))
+    rotateX(calc(var(--ty) * var(--tilt-max) * -1))
+    translateZ(calc(var(--tilt-lift) * 0));
+  transition:
+    transform 480ms var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+/* While the pointer is actually on this element the transition is short, so
+   the surface tracks. On exit the long transition above takes over and it
+   settles back rather than snapping. */
+[data-tilt][data-tilting] {
+  transition:
+    transform 90ms linear,
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+  transform: perspective(900px) rotateY(calc(var(--tx) * var(--tilt-max)))
+    rotateX(calc(var(--ty) * var(--tilt-max) * -1)) translateZ(var(--tilt-lift));
+}
+
+/*
+ * The specular highlight. A soft white lobe that follows the cursor across the
+ * surface, plus a hairline along the top edge where the light would catch.
+ *
+ * This replaces the static edge-highlight that used to live on these cards.
+ * A real moving highlight says the same thing — there is a surface here, and
+ * light is falling on it — and says it far more convincingly.
+ */
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      260px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--color-primary) 12%, rgba(255, 255, 255, 0.85)),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary) 20%, transparent) 0,
+      transparent 2px
+    );
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+
+[data-tilt][data-tilting]::after {
+  opacity: 1;
+}
+
+/* On dark surfaces soft-light on white barely registers; screen at low
+   opacity is the equivalent gesture. */
+[data-theme="dark"] [data-tilt]::after {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      260px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--color-primary) 26%, rgba(255, 255, 255, 0.14)),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary) 34%, transparent) 0,
+      transparent 2px
+    );
+}
+
+/* Content can be pushed off the card face so it floats above it. Applied
+   sparingly — one or two elements per card, never all of them, or the card
+   stops being a card and becomes a diorama. */
+[data-tilt] [data-depth] {
+  transform: translateZ(calc(var(--depth-z, 18) * 1px));
+  transition: transform 480ms var(--ease-out);
+}
+
+/* --------------------------------------------------------- COLOURED LIFT */
+
+/*
+ * Shadows take the accent's hue rather than being neutral grey. A blue card
+ * casting a grey shadow reads as a sticker; the same card casting a faintly
+ * blue one reads as an object in a room with coloured light in it.
+ *
+ * Two layers, as everywhere else in the system: a tight contact shadow that
+ * anchors the element to the surface, and a wide soft one that gives it
+ * height. Only the wide one is tinted — a tinted contact shadow looks like a
+ * printing error.
+ */
+:root {
+  --shadow-tint-2:
+    0 2px 4px rgba(12, 20, 38, 0.05),
+    0 14px 30px -10px
+      color-mix(in srgb, var(--color-primary) 26%, rgba(12, 20, 38, 0.14));
+  --shadow-tint-3:
+    0 4px 8px rgba(12, 20, 38, 0.06),
+    0 32px 64px -18px
+      color-mix(in srgb, var(--color-primary) 34%, rgba(12, 20, 38, 0.2));
+}
+
+[data-theme="dark"] {
+  --shadow-tint-2:
+    0 8px 20px -8px rgba(0, 0, 0, 0.6),
+    0 18px 40px -14px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  --shadow-tint-3:
+    0 20px 48px -16px rgba(0, 0, 0, 0.7),
+    0 36px 78px -20px color-mix(in srgb, var(--color-primary) 38%, transparent);
+}
+
+[data-tilt][data-tilting] {
+  box-shadow: var(--shadow-tint-3);
+}
+
+/* ------------------------------------------------------------ AURORA FIELD */
+
+/*
+ * A slow colour field behind a section. Three blurred lobes at very low
+ * opacity, drifting on long, mutually prime cycles so the composition never
+ * visibly repeats.
+ *
+ * This is where "more colour" goes without touching the white foundation: the
+ * page stays white, and the white has colour in it. Increase --aurora past
+ * about 0.5 and it stops being light in a room and starts being a gradient
+ * background, which is the thing the whole art direction is against.
+ */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.aurora span {
+  position: absolute;
+  width: 52vw;
+  height: 52vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: var(--aurora, 0.26);
+  will-change: transform;
+}
+
+.aurora span:nth-child(1) {
+  left: -14%;
+  top: -30%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-primary) 70%, var(--c-2)),
+    transparent 66%
+  );
+  animation: aurora-a 34s var(--ease-in-out) infinite;
+}
+
+.aurora span:nth-child(2) {
+  right: -12%;
+  top: 10%;
+  background: radial-gradient(circle, var(--c-7), transparent 66%);
+  animation: aurora-b 41s var(--ease-in-out) infinite;
+}
+
+.aurora span:nth-child(3) {
+  left: 38%;
+  bottom: -36%;
+  background: radial-gradient(circle, var(--c-3), transparent 66%);
+  animation: aurora-c 47s var(--ease-in-out) infinite;
+}
+
+@keyframes aurora-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+  }
+}
+@keyframes aurora-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(-7%, 9%, 0) scale(0.94);
+  }
+}
+@keyframes aurora-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(-6%, -8%, 0) scale(1.14);
+  }
+}
+
+/* Anything inside an aurora-bearing block has to clear the field. */
+.has-aurora {
+  position: relative;
+  overflow: hidden;
+}
+
+.has-aurora > *:not(.aurora) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ================================================================= ORBIT === */
+
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  --sx: 0;
+  --sy: 0;
+}
+
+/* Outside the preserve-3d chain. A filter on any node between the scene and
+   the satellites would flatten every child into one plane. */
+.orbit__glow {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: var(--chroma-ring);
+  filter: blur(64px);
+  opacity: 0.22;
+  animation: chroma-spin calc(var(--chroma-cycle) * 2.6) linear infinite;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .orbit__glow {
+  opacity: 0.34;
+}
+
+.orbit__stage {
+  position: relative;
+  /* Slightly over-scaled so the widest ring reaches the edge of the slot. The
+     scene is authored at fixed pixel radii, and the hero art column is fluid. */
+  width: 108%;
+  height: 108%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  perspective: 900px;
+  transform: rotateX(calc(var(--sy) * -7deg)) rotateY(calc(var(--sx) * 10deg));
+  transition: transform 120ms linear;
+}
+
+.orbit__core {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+}
+
+.orbit__core-i {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in srgb, var(--color-primary) 30%, #fff),
+    var(--color-primary) 62%,
+    color-mix(in srgb, var(--color-primary) 70%, #000) 100%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    0 0 34px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  animation: orbit-breathe 6s var(--ease-in-out) infinite;
+}
+
+@keyframes orbit-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+.orbit__ring {
+  position: absolute;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  transform-style: preserve-3d;
+  transform: rotateY(var(--yaw)) rotateX(var(--tilt));
+  display: grid;
+  place-items: center;
+}
+
+/* The band needs more presence than a hairline at 22%. Seen edge-on through
+   the perspective it is already foreshortened to almost nothing at the top and
+   bottom of its arc, so what reads as subtle when drawn flat disappears
+   entirely once it is tilted. */
+.orbit__band {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: 0 0 22px -6px
+    color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+[data-theme="dark"] .orbit__band {
+  border-color: color-mix(in srgb, var(--color-primary) 52%, transparent);
+}
+
+.orbit__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: orbit-turn var(--dur) linear infinite;
+  animation-direction: var(--dir);
+}
+
+@keyframes orbit-turn {
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+/*
+ * Each satellite is placed by rotating to its angle, translating out to the
+ * radius, then counter-rotating the ring's tilt so the marker faces the
+ * viewer instead of lying flat on the ring's plane. Without that last step the
+ * satellites disappear edge-on twice per revolution.
+ */
+.orbit__sat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 3.5px;
+  background: var(--c);
+  opacity: var(--lit);
+  transform: rotateZ(var(--a)) translateX(var(--r)) rotateZ(calc(var(--a) * -1))
+    rotateX(calc(var(--tilt) * -1)) rotateY(calc(var(--yaw) * -1));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 65%, transparent);
+}
+
+/* ============================================================ STACK IN 3D === */
+
+/*
+ * The architecture stack, rebuilt as real layers.
+ *
+ * Version one indented each tier by a few pixels to imply depth. This uses
+ * actual Z: tier one sits nearest the viewer, tier nine furthest back, and the
+ * whole stack leans with the pointer. Selecting a tier pulls it forward out of
+ * the stack rather than merely outlining it — which is the correct gesture,
+ * because that is what "looking at this layer" physically is.
+ *
+ * The scene is short of a full perspective on purpose. Enough parallax to feel
+ * like a stack; not so much that the bottom tiers become unreadable trapezoids.
+ */
+.tiers {
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+  --sx: 0;
+  --sy: 0;
+}
+
+.tiers__inner {
+  display: grid;
+  gap: 3px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(6deg + var(--sy) * -3deg))
+    rotateY(calc(var(--sx) * 5deg));
+  transition: transform 140ms linear;
+}
+
+.tier {
+  transform-style: preserve-3d;
+  /* Depth recession plus a matching scale, so a tier that is further back is
+     also smaller — perspective alone is too weak at this viewing distance to
+     sell it. */
+  transform: translateZ(calc(var(--depth) * -22px))
+    scale(calc(1 - var(--depth) * 0.006));
+  transition:
+    transform 420ms var(--ease-spring),
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.tier[data-active="true"] {
+  transform: translateZ(calc(var(--depth) * -22px + 54px)) scale(1.012);
+  box-shadow: var(--shadow-tint-3);
+}
+
+/* The indent from the flat version is no longer needed — the recession is
+   doing that work now, and doing both reads as a mistake. */
+.tier {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.tier:hover {
+  transform: translateZ(calc(var(--depth) * -22px + 30px));
+}
+
+.tier[data-active="true"]:hover {
+  transform: translateZ(calc(var(--depth) * -22px + 54px)) scale(1.012);
+}
+
+/* ================================================================ PARALLAX = */
+
+/*
+ * Scroll-linked depth for page heroes. `--scroll` is written by useScroll on
+ * the document element; these read it and move at fractions of it, so the art
+ * drifts behind the type as the page moves.
+ */
+.par {
+  will-change: transform;
+  transform: translate3d(
+    0,
+    calc(var(--scroll-y, 0) * var(--par, 0.06) * -1px),
+    0
+  );
+}
+
+/* ========================================================= REDUCED MOTION == */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt],
+  [data-tilt][data-tilting] {
+    transform: none;
+    transition: box-shadow var(--d-base) var(--ease-out);
+  }
+
+  [data-tilt]::after,
+  [data-tilt][data-tilting]::after {
+    opacity: 0;
+  }
+
+  [data-tilt] [data-depth] {
+    transform: none;
+  }
+
+  .aurora span,
+  .orbit__glow,
+  .orbit__core-i,
+  .orbit__spin {
+    animation: none;
+  }
+
+  .orbit__stage,
+  .tiers__inner {
+    transform: none;
+  }
+
+  .tier,
+  .tier:hover,
+  .tier[data-active="true"],
+  .tier[data-active="true"]:hover {
+    transform: none;
+  }
+
+  .par {
+    transform: none;
+  }
+}
+
+/* On a touchscreen there is no pointer to lean toward. The scenes keep their
+   ambient animation — which is not pointer-driven — and the tilt resolves to
+   its resting state. */
+@media (pointer: coarse) {
+  [data-tilt] {
+    transform: none;
+  }
+
+  .tiers__inner,
+  .orbit__stage {
+    transform: rotateX(4deg);
+  }
+}
+
+/* Visually hidden, still announced. Used by the 3D scenes, which are
+   decorative to the eye but carry a description worth hearing. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The 3D scene occupies the same slot as the flat SVG compositions, so the
+   hero grid does not need to know which one it is holding. */
+.artwrap--3d {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+
+/* Section-level aurora. The hero declares its own; these attach to any band
+   that wants colour in the air behind it. */
+.band.has-aurora {
+  position: relative;
+  overflow: hidden;
+}
+
+/*
+ * Now that a band reaches the viewport edges, its aurora has somewhere to go.
+ *
+ * The blobs were sized against a 96rem box and sat well inside it; spread over
+ * a 1920px band the same three left the outer thirds bare — which was the
+ * complaint. They are pushed out to the corners and given more reach, so the
+ * colour runs off both edges instead of stopping short of them.
+ */
+.band.has-aurora > .aurora span {
+  width: 46vw;
+  height: 46vw;
+  max-width: 980px;
+  max-height: 980px;
+  filter: blur(130px);
+}
+
+.band.has-aurora > .aurora span:nth-child(1) {
+  left: -12%;
+  top: -18%;
+}
+
+.band.has-aurora > .aurora span:nth-child(2) {
+  right: -14%;
+  left: auto;
+  top: 8%;
+}
+
+.band.has-aurora > .aurora span:nth-child(3) {
+  left: 24%;
+  bottom: -34%;
+}
+
+/* A little more presence, because it is now covering far more ground. */
+.band.has-aurora {
+  --aurora: 0.34;
+}

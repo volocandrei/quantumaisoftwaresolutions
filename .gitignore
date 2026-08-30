@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+
+# ---------------------------------------------------------------------------
+# Secrets and local configuration
+#
+# .env.example IS committed — it is the documentation of which variables exist.
+# Every other .env variant is ignored, including the ones people create by
+# accident (.env.local.bak, .env copy). The negation must come last or the
+# broader pattern above it wins.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Vendored hero asset
+#
+# public/landing-pages/ is copied out of node_modules by hand and then rewritten
+# in place by scripts/prepare-hero.mjs. It is NOT ignored: the rewritten file is
+# the artefact the site actually ships, the rewrite is not reproducible from the
+# package alone once the orphaned binaries are deleted, and a fresh clone must
+# be able to build without knowing the manual copy step exists.
+#
+# Listed here explicitly so nobody adds it to the ignore list later by
+# reflex. See docs/ARCHITECTURE.md.
+# ---------------------------------------------------------------------------
+!public/landing-pages/
+
+# ---------------------------------------------------------------------------
+# Test and coverage output
+# ---------------------------------------------------------------------------
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+*.lcov
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ---------------------------------------------------------------------------
+# Editors
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ---------------------------------------------------------------------------
+# Operating systems
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Tooling caches
+# ---------------------------------------------------------------------------
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.cache/
+.temp/
+.tmp/
+
+.vercel

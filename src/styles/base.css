@@ -1,0 +1,585 @@
+/* ===========================================================================
+   BASE — reset, typography, layout primitives, motion system
+   Light-first. Every colour comes from a semantic token, so a section carrying
+   data-theme="dark" inverts without a single component knowing about it.
+   =========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--color-background);
+}
+
+/*
+ * The interface speaks in Geist. Newsreader is opted into by the two things
+ * that read rather than operate — long-form article prose and the hero's
+ * italic accent word — instead of being the default everything opts out of.
+ *
+ * That inversion is the single largest change in this pass. Setting the serif
+ * as the body default meant every lede, every card body and every list item on
+ * the site was a reading typeface doing an interface job, at a size chosen for
+ * an interface. It read quiet and grey everywhere.
+ */
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--ui);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: var(--tr-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background var(--d-base) var(--ease-out);
+}
+
+body[data-locked="true"] {
+  overflow: hidden;
+}
+
+/* Any element declaring a theme paints its own ground. This is what makes the
+   light → dark → light section rhythm a one-attribute change in the markup. */
+section[data-theme],
+footer[data-theme],
+div[data-theme],
+aside[data-theme] {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/*
+ * Headings are near-black, always. --color-text is #0a0e16 in light mode, and
+ * nothing in the cascade is permitted to mute it: a grey headline is a headline
+ * that has given up its position at the top of the hierarchy.
+ *
+ * `text-wrap: balance` is what stops a three-line heading ending on one orphan
+ * word. It is capped by the browser at around six lines, which every heading
+ * here is comfortably inside.
+ */
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: var(--display);
+  font-weight: 620;
+  line-height: 0.96;
+  letter-spacing: var(--tr-head);
+  margin: 0;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+/* Display sizes need tighter tracking than headings, and headings need tighter
+   tracking than titles. Applied by size class rather than by element, because
+   the same <h2> is a section headline in one place and a card title in
+   another. */
+/*
+ * MEASURE FOR HEADINGS.
+ *
+ * At 112px on a 1216px column a heading gets roughly eleven characters per
+ * line, so a full sentence runs to four lines and `text-wrap: balance` has
+ * nothing left to balance. Capping the measure in ch gives the browser a
+ * sensible line count to distribute across, which is what turns a heading from
+ * text-that-wraps into a composition.
+ *
+ * The numbers are deliberately not round: they are the widest measure at each
+ * size that still produces two or three lines for the headings actually on this
+ * site, checked against the longest one in each family.
+ */
+.t-display,
+.t-mega,
+.t-xxl {
+  letter-spacing: var(--tr-display);
+  line-height: 0.92;
+  /* 20ch, not 17. At 17 a heading containing a twelve-character word — of
+     which this site has many: intelligence, infrastructure, architecture —
+     could not fit that word beside anything else, so balance was handed an
+     impossible measure and produced a stack of orphans. 20ch is the widest
+     that still yields two or three lines for the headings actually here. */
+  max-width: 20ch;
+}
+
+.t-xl {
+  letter-spacing: var(--tr-head);
+  line-height: 0.95;
+  max-width: 22ch;
+}
+
+.t-lg {
+  max-width: 26ch;
+}
+
+.t-lg,
+.t-md {
+  letter-spacing: var(--tr-title);
+  line-height: 1.06;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+
+/* Programmatic focus targets. App moves focus to #main on every route change so
+   keyboard and screen reader users are not left at the end of the previous
+   document — but #main spans the whole page, and the rule above was drawing an
+   outline around all of it, whose bottom edge read as a stray rule above the
+   footer. Focus still moves; it just stops painting a document-sized box. */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+::-moz-focus-inner {
+  border: 0;
+}
+
+.skip {
+  position: fixed;
+  left: var(--s-4);
+  top: calc(var(--s-4) * -6);
+  z-index: var(--z-skip);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-primary);
+  transition: top var(--d-base) var(--ease-out);
+}
+
+.skip:focus {
+  top: var(--s-4);
+}
+
+/* --- Scrollbar ------------------------------------------------------------ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: var(--r-pill);
+  border: 3px solid var(--color-background);
+}
+
+/* ===========================================================================
+   LAYOUT PRIMITIVES
+   =========================================================================== */
+
+/*
+ * THE SHELL SPANS THE VIEWPORT; ITS PADDING HOLDS THE MEASURE.
+ *
+ * It used to be `max-width: var(--shell); margin-inline: auto`, which centred a
+ * box of at most 96rem. That is correct for text and wrong for everything
+ * painted behind it — because most sections on this site ARE the shell
+ * (`<section class="shell band">`), so the band's background, its top rule and
+ * its aurora all stopped at 96rem too. On anything wider than 1536px that left
+ * a bare strip of page down both sides of every coloured section, which is
+ * exactly what it looked like.
+ *
+ * Padding instead of max-width puts the content in precisely the same place —
+ * the content box is still --shell wide and still centred — while the element
+ * itself reaches the edges, so anything drawn on it does too. No markup
+ * changed, and 63 sections were fixed by four lines.
+ *
+ * max() rather than a media query: below the shell width the second term goes
+ * negative and the gutter wins on its own.
+ */
+.shell {
+  width: 100%;
+  padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2));
+}
+
+.shell--wide {
+  max-width: 96rem;
+}
+
+.band {
+  padding-block: var(--band);
+  position: relative;
+}
+
+.band--rule {
+  border-top: 1px solid var(--color-line);
+}
+
+.band--tint {
+  background: var(--color-background-alt);
+}
+
+.band--tight {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+/*
+ * A dark band inside a light page — now edge to edge.
+ *
+ * It used to be inset by --s-4 with a 2xl radius, which read as an object
+ * placed on the page. That composed fine while every band did it, but the
+ * full-bleed sections added since — the chapter opener and the system wall —
+ * butt straight against these. A rounded inset panel meeting a full-bleed one
+ * leaves a visible step at both corners with a sliver of page showing through,
+ * which is what the junction above the chapter opener looked like.
+ */
+.band--dark {
+  border-top: 0;
+  overflow: hidden;
+}
+
+.band > *:first-child {
+  margin-top: 0;
+}
+
+.stack > * + * {
+  margin-top: var(--flow, var(--s-5));
+}
+
+/* ===========================================================================
+   TYPOGRAPHY UTILITIES
+   =========================================================================== */
+
+.t-mega {
+  font-size: var(--t-mega);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.t-xxl {
+  font-size: var(--t-xxl);
+  letter-spacing: -0.04em;
+}
+
+.t-xl {
+  font-size: var(--t-xl);
+}
+
+.t-lg {
+  font-size: var(--t-lg);
+}
+
+.t-md {
+  font-size: var(--t-md);
+  line-height: 1.2;
+}
+
+/* Accent emphasis inside a heading. Used sparingly — one coloured phrase per
+   heading at most, and only where the colour carries the meaning. */
+.hl {
+  color: var(--color-primary-text);
+}
+
+.hl--violet {
+  color: var(--color-secondary);
+}
+/* --hl-* rather than the accent tokens: see the note in tokens.css. The accent
+   green and orange are legible on a chip and not in a headline on paper. */
+.hl--green {
+  color: var(--hl-green);
+}
+.hl--orange {
+  color: var(--hl-orange);
+}
+
+/* The machine register: coordinates, status, indices, field labels. */
+.meta {
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin: 0;
+}
+
+.meta--signal {
+  color: var(--color-primary-text);
+}
+
+.meta--bone {
+  color: var(--color-text);
+}
+
+.micro {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+/*
+ * The lede is the second-loudest thing on a page and it was previously set in
+ * muted grey at body size. It is now its own step in the scale, near-black at
+ * 88% mix, and capped at 34 characters narrower than the reading measure so it
+ * reads as a statement rather than as the first paragraph of an article.
+ */
+.lede {
+  font-family: var(--ui);
+  font-size: var(--t-lede);
+  font-weight: 400;
+  line-height: 1.42;
+  letter-spacing: var(--tr-body);
+  color: color-mix(in srgb, var(--color-text) 88%, var(--color-text-muted));
+  max-width: 46ch;
+  margin-top: var(--s-6);
+  text-wrap: pretty;
+}
+
+/*
+ * The serif is now scoped to the article column alone rather than to every
+ * .prose block on the site.
+ *
+ * The intermediate version — serif for all prose — put a 19px light-grey
+ * reading face directly beneath a 26px near-black Geist lede on service pages.
+ * The drop in both size and colour was too steep to read as hierarchy; it read
+ * as two unrelated documents. Service argument copy is interface content and
+ * belongs in the interface face.
+ *
+ * Keeping the serif for /insights bodies is the design reason that justifies
+ * loading a third family at all: the reading column looks like a reading
+ * column, and no other page on the site does.
+ */
+.prose {
+  font-family: var(--ui);
+  font-size: var(--t-body);
+  line-height: 1.62;
+}
+
+.reading__body .prose {
+  font-family: var(--editorial);
+}
+
+.prose {
+  color: color-mix(in srgb, var(--color-text) 62%, var(--color-text-muted));
+  max-width: var(--measure);
+  margin-top: var(--s-5);
+}
+
+.prose > * + * {
+  margin-top: var(--s-4);
+}
+
+.prose em {
+  color: var(--color-text);
+  font-style: italic;
+}
+
+.prose strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/*
+ * The section eyebrow keeps its rule — it is a structural marker that says a
+ * new section has begun, which is one of the few decorative lines on this site
+ * that carries information. It does get more room: at the new heading scale a
+ * 24px gap between the eyebrow and an 88px headline read as crowding.
+ */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-line-strong), transparent);
+}
+
+/* ===========================================================================
+   MOTION SYSTEM
+
+   Driven by IntersectionObserver setting [data-shown] — see lib/useReveal.ts.
+   No variant clips or scales the observed element itself: IO accounts for
+   clip-path and transforms, so an element hidden that way reports ratio 0
+   forever and its own reveal can never fire.
+   =========================================================================== */
+
+[data-reveal] {
+  --reveal-delay: 0ms;
+  transition:
+    opacity var(--d-reveal) var(--ease-out) var(--reveal-delay),
+    transform var(--d-reveal) var(--ease-out) var(--reveal-delay);
+  will-change: transform, opacity;
+}
+
+/* Type rises from behind a hard edge, the way a title card does. The observed
+   element only hides overflow; the inner span is what moves. */
+[data-reveal="mask"] {
+  overflow: hidden;
+  padding-bottom: 0.14em;
+}
+
+[data-reveal="mask"] > .mask__i {
+  display: block;
+  transform: translateY(108%);
+  transition: transform var(--d-reveal) var(--ease-out) var(--reveal-delay);
+}
+
+[data-reveal="mask"][data-shown="true"] > .mask__i {
+  transform: translateY(0);
+}
+
+/* Panels arrive from below with a trace of depth. */
+[data-reveal="rise"] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+
+[data-reveal="rise"][data-shown="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Wide blocks wipe open horizontally: a cover slides away rather than the
+   element clipping itself. */
+[data-reveal="wipe"] {
+  position: relative;
+}
+
+[data-reveal="wipe"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--color-background);
+  transform: translateX(0);
+  transition: transform var(--d-reveal) var(--ease-out) var(--reveal-delay);
+  pointer-events: none;
+}
+
+[data-reveal="wipe"][data-shown="true"]::after {
+  transform: translateX(101%);
+}
+
+.band--tint [data-reveal="wipe"]::after {
+  background: var(--color-background-alt);
+}
+
+/* Diagrams and cards scale up a fraction while they arrive. */
+[data-reveal="settle"] {
+  opacity: 0;
+  transform: scale(0.97) translateY(1.5rem);
+}
+
+[data-reveal="settle"][data-shown="true"] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* A rule drawing itself across the page. Scales an inner element, not itself. */
+[data-reveal="draw"] > .draw__i {
+  display: block;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-reveal) var(--ease-out) var(--reveal-delay);
+}
+
+[data-reveal="draw"][data-shown="true"] > .draw__i {
+  transform: scaleX(1);
+}
+
+/* ===========================================================================
+   REDUCED MOTION
+   Layout and the 3D backdrop are kept; everything stops moving.
+   =========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-reveal="mask"] > .mask__i,
+  [data-reveal="draw"] > .draw__i {
+    transform: none !important;
+  }
+
+  [data-reveal="wipe"]::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

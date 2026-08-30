@@ -1,0 +1,653 @@
+/* ===========================================================================
+   QUANTUM AI — DESIGN TOKENS
+
+   WHITE IS THE CANVAS. COLOR IS THE ENERGY. BLACK IS THE STRUCTURE.
+   3D IS THE WORLD.
+
+   Two coordinated modes, one brand:
+
+     QUANTUM LIGHT (default)  creativity, possibility, product, experience
+     QUANTUM DARK             system, intelligence, infrastructure
+
+   Light is the default and the dominant experience. Dark is deployed
+   strategically — the LLM OS engine room, the technology map, the footer — to
+   create rhythm rather than to be the whole site.
+
+   HOW THEMING WORKS
+   Semantic tokens are declared on :root (light) and re-declared under
+   [data-theme="dark"]. Because a *section* can carry data-theme="dark", the
+   entire component library flips inside it with no component-level branching.
+   That is what makes the light/dark rhythm in §12 nearly free.
+
+   Legacy alias names (--void, --bone, --signal…) are mapped onto the semantic
+   tokens at the bottom so the component layer did not need a find-and-replace
+   across 3,000 lines to gain theming.
+   =========================================================================== */
+
+/* ===========================================================================
+   METRIC-MATCHED FALLBACK FACES
+
+   The production trace attributes the whole of this site's CLS — 0.0994, sat
+   exactly on the 0.1 "good" boundary — to three webfonts arriving over the
+   network. The families load with `display=swap`: a fallback paints first, the
+   real face swaps in with different metrics, and every line of type on the page
+   moves. It is the only layout shift the trace found.
+
+   These three faces contain no glyphs. Each is a local system font with its
+   metrics overridden to match the real face it stands in for, so the swap
+   changes the letterforms and moves nothing. `swap` can then stay, which is
+   what keeps the brand face on screen rather than trading it away for
+   stability with `font-display: optional`.
+
+   THE NUMBERS ARE MEASURED, NOT COPIED. Rendered at 100px on a canvas, real
+   face against fallback, reading the advance width of a representative
+   sentence and the font bounding box:
+
+     Geist       advance 4928.5 vs Arial      4825.3
+     Geist Mono  advance 6240.0 vs monospace  5718.0
+     Newsreader  advance 4310.0 vs Georgia    4765.1
+
+   size-adjust is the ratio of those advances; the ascent and descent overrides
+   are the real face's own metrics as a fraction of its em, divided by that
+   ratio. Re-run scratchpad/fontmetrics.mjs if a family or a weight changes.
+
+   `local()` only. If none of the named faces exists — some Linux and Android
+   builds have no Arial — the @font-face simply fails to load and the stack
+   falls through to the next entry, which is exactly today's behaviour. The
+   extra locals are ordered by how close their metrics are to the primary one,
+   so a machine without Arial still lands somewhere near rather than anywhere.
+   =========================================================================== */
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 102.14%;
+  ascent-override: 98.89%;
+  descent-override: 29.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src:
+    local("Courier New"), local("DejaVu Sans Mono"), local("Liberation Mono");
+  size-adjust: 109.13%;
+  ascent-override: 92.55%;
+  descent-override: 27.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia"), local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 90.45%;
+  ascent-override: 98.4%;
+  descent-override: 24.32%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* --- RAW PALETTE ------------------------------------------------------
+     Never referenced directly by components. Semantic tokens below map onto
+     these, which is what keeps colour decisions in one place. */
+
+  /* Vivid accents. Blue is the Quantum primary; the rest are supporting and
+     carry meaning (see --cat-* below), never decoration. */
+  --p-blue: #1f5bff;
+  --p-blue-600: #1546d6;
+  --p-blue-300: #6d94ff;
+  --p-violet: #7a3bff;
+  --p-violet-600: #6027e0;
+  --p-green: #06be72;
+  --p-green-600: #049a5c;
+  --p-orange: #ff6a15;
+  --p-orange-600: #db520a;
+  --p-pink: #ff3d87;
+  --p-cyan: #00bedc;
+  --p-amber: #f5a524;
+
+  /* Light neutrals */
+  --n-white: #ffffff;
+  --n-paper: #f6f8fb;
+  --n-mist: #edf1f7;
+  --n-line: #dde4ee;
+  --n-line-strong: #c6d0e0;
+  --n-ink: #0a0e16;
+  --n-ink-2: #3d4759;
+  /* 5.14:1 on --n-paper. Was #667389, which measured 4.51 — a pass by one
+     hundredth, and therefore not one: .meta and .micro are 11-12px uppercase
+     mono with wide tracking, where antialiasing eats exactly that much, and the
+     same token also lands on --n-mist and on tinted cards a shade darker than
+     paper. Widened until the margin survives the places it is actually used. */
+  --n-ink-3: #5d6a80;
+
+  /* Dark neutrals. Blue-black rather than pure black, so the two modes read as
+     the same brand rather than as two unrelated sites. */
+  --d-void: #070910;
+  --d-graphite: #0f1320;
+  --d-slate: #171d2e;
+  --d-line: #26304a;
+  --d-line-strong: #38455f;
+  --d-bone: #edf0f6;
+  --d-mute: #9aa6bd;
+  /* 5.25:1 on --d-void. Was #6b7794 at 4.44, an outright WCAG AA failure that
+     Lighthouse caught on the homepage: it is the colour of every .meta and
+     .micro inside a dark band, which includes the entire footer of every page
+     on the site. */
+  --d-mute-2: #7683a2;
+
+  /* Electric variants, tuned for legibility on dark ground. */
+  --d-blue: #5b86ff;
+  --d-violet: #a17bff;
+  --d-green: #23d68c;
+  --d-orange: #ff8f4d;
+  --d-cyan: #3ad7f0;
+
+  /* =======================================================================
+     SEMANTIC TOKENS — LIGHT (default)
+     ======================================================================= */
+  --color-background: var(--n-paper);
+  --color-background-alt: var(--n-mist);
+  --color-surface: var(--n-white);
+  --color-surface-elevated: var(--n-white);
+  --color-surface-sunken: var(--n-mist);
+
+  --color-text: var(--n-ink);
+  --color-text-muted: var(--n-ink-2);
+  --color-text-subtle: var(--n-ink-3);
+
+  --color-line: var(--n-line);
+  --color-line-strong: var(--n-line-strong);
+
+  --color-primary: var(--p-blue);
+  /* The default accent is blue, which clears 4.5 on both light grounds, so the
+     text token points straight at it. See --cat-*-text for the three that do
+     not. */
+  --color-primary-text: var(--p-blue);
+  --color-primary-hover: var(--p-blue-600);
+  --color-primary-soft: color-mix(in srgb, var(--p-blue) 10%, transparent);
+  --color-on-primary: var(--n-white);
+
+  --color-secondary: var(--p-violet);
+  --color-secondary-hover: var(--p-violet-600);
+  --color-accent: var(--p-orange);
+  --color-success: var(--p-green);
+
+  /*
+   * HEADING HIGHLIGHTS.
+   *
+   * .hl--* sets a coloured phrase inside a display heading, and that is the
+   * only thing these are for — so they are chosen against the page ground
+   * rather than reused from the accent set.
+   *
+   * The accent greens and oranges are tuned to sit on a tinted chip or a dark
+   * band, where they are fine. On paper they are not: --p-green measures 2.29:1
+   * and --p-orange 2.69:1, both below the 3:1 that even large text needs. A
+   * word in a headline nobody can read is a defect, not a highlight.
+   *
+   * The deeper -600 stops already exist in the palette for exactly this, and
+   * clear it: 3.41 and 3.78. Blue and violet already passed at 4.94 and 5.06
+   * and are left alone.
+   */
+  --hl-green: var(--p-green-600);
+  --hl-orange: var(--p-orange-600);
+  --color-warning: var(--p-amber);
+  --color-info: var(--p-cyan);
+
+  /* Category colours. Used by service groups, agent modules, workflow stages
+     and project accents so the same idea is always the same colour. */
+  --cat-intelligence: var(--p-blue);
+  --cat-software: var(--p-violet);
+  --cat-experience: var(--p-orange);
+  --cat-growth: var(--p-green);
+  --cat-continuous: var(--p-cyan);
+
+  /*
+   * THE SAME FIVE ACCENTS, AS TEXT ON A LIGHT SURFACE.
+   *
+   * The accents above are chosen to be seen: on a chip, a dot, a filled card, a
+   * dark band. Three of them are illegible as small type on paper, and the
+   * numbers are not close — measured against --n-mist, which is the harder of
+   * the two light grounds:
+   *
+   *   blue    4.63   fine
+   *   violet  4.75   fine
+   *   orange  2.53   fails 4.5
+   *   green   2.15   fails 4.5
+   *   cyan    1.97   fails 4.5
+   *
+   * That is every 11-12px index, stage number and eyebrow that takes its colour
+   * from the accent — .stratum__n, .caprow__n, .dnode__idx and the rest — on
+   * three of the five service groups. The failure follows the taxonomy, so it
+   * appears on some cards and not others, which is exactly the pattern that
+   * survives review.
+   *
+   * Blue and violet are unchanged rather than darkened for symmetry: they pass,
+   * and moving them would dull two accents to fix three.
+   *
+   * These are for TEXT only. Nothing here should be used as a fill — the fills
+   * are the accents above, and they are still correct for that.
+   */
+  --cat-intelligence-text: var(--p-blue);
+  --cat-software-text: var(--p-violet);
+  --cat-experience-text: #b64b0f;
+  --cat-growth-text: #047c4b;
+  --cat-continuous-text: #00778a;
+
+  /* Translucent material for floating chrome. */
+  --color-glass: rgba(255, 255, 255, 0.78);
+  --color-glass-strong: rgba(255, 255, 255, 0.92);
+
+  /* --- TYPE -------------------------------------------------------------- */
+  /* THE TYPE SYSTEM
+     ----------------------------------------------------------------------
+     Geist for everything the interface says, Geist Mono for everything the
+     system says, Newsreader for long-form reading only. Two of the three are
+     the same superfamily, which is what makes a 160px headline and a 11px
+     metadata label read as one voice.
+
+     `--ui` and `--display` are the same face deliberately. A separate display
+     font would give the headlines a personality the buttons do not share, and
+     the buttons are half of what this site is. */
+  --display: "Geist", "Geist Fallback", system-ui, -apple-system, sans-serif;
+  --ui: "Geist", "Geist Fallback", system-ui, -apple-system, sans-serif;
+  --machine:
+    "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", monospace;
+  --editorial: "Newsreader", "Newsreader Fallback", Georgia, serif;
+
+  /* THE SCALE
+     ----------------------------------------------------------------------
+     Every step is fluid and every step is a real jump. The previous scale
+     topped out at 64px for a section heading, which on a 1440px canvas reads
+     as a subheading — the page had no voice above conversational.
+
+     Ratios at the large end are wide on purpose: display to xxl to xl should
+     feel like three different kinds of statement, not three sizes of the same
+     one. At the small end the steps tighten, because that is where the reader
+     is distinguishing body from caption rather than importance. */
+  --t-display: clamp(3.5rem, 0.9rem + 9.6vw, 10rem);
+  --t-mega: var(--t-display);
+  --t-xxl: clamp(2.875rem, 1rem + 7.1vw, 7rem);
+  --t-xl: clamp(2.375rem, 1.15rem + 5.1vw, 5.5rem);
+  --t-lg: clamp(1.875rem, 1.2rem + 2.8vw, 3.5rem);
+  --t-md: clamp(1.375rem, 1.05rem + 1.3vw, 2.125rem);
+
+  /* The lede is its own step now. It used to borrow the body size and it is
+     not body copy — it is the second thing on the page, and it has to look
+     like the second thing on the page. */
+  --t-lede: clamp(1.1875rem, 0.98rem + 0.9vw, 1.625rem);
+  --t-body: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --t-sm: clamp(0.9375rem, 0.9rem + 0.22vw, 1.0625rem);
+  --t-meta: 0.75rem;
+  --t-micro: 0.6875rem;
+
+  /* TRACKING
+     ----------------------------------------------------------------------
+     Optical, not uniform. Large type needs negative tracking to stop the
+     counters opening up; small mono needs positive tracking to stop the
+     glyphs colliding. Naming them stops the values being guessed per rule. */
+  --tr-display: -0.042em;
+  --tr-head: -0.032em;
+  --tr-title: -0.022em;
+  --tr-body: -0.006em;
+  --tr-label: 0.14em;
+
+  /* --- SPACE ------------------------------------------------------------- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  --gutter: clamp(1.25rem, 4vw, 5rem);
+  --band: clamp(5rem, 11vw, 10rem);
+  --measure: 60ch;
+  --shell: 96rem;
+  --bar: 4.5rem;
+
+  /* --- THE DESIGN UNIT ---------------------------------------------------
+     Adapted from the ThreeUI Sylva page, which authors its entire hero on a
+     1600-unit canvas and scales it with a single multiplier.
+
+     Why it exists: clamp() per role means type scales on one curve and spacing
+     on another, so a composition's internal proportions drift between widths —
+     it is recognisably the same design but never quite the same picture. One
+     unit fixes every dimension to one number, so the hero is the same
+     composition at every width, only larger or smaller.
+
+     The canvas here is 1200 units wide and measures the SHELL'S CONTENT box
+     rather than the viewport, because that is the column the composition
+     actually lives in. Sylva can measure 100vw because its hero is full-bleed;
+     ours sits inside a max-width shell, and a viewport-based unit would keep
+     growing after the column had stopped, overflowing the type out of it.
+
+     At desktop 1u ≈ 1px, so a value authored in units reads as the pixel size
+     it renders at on a large screen.
+
+     SCOPE — deliberately the hero only. A unit tied to width is wrong for
+     long-form reading: body copy would shrink as the window narrows,
+     overriding the reader's own font-size preference. Prose, cards, articles
+     and the glossary stay on clamp() with rem floors. Sylva has no long-form
+     copy, which is why it can apply the unit to everything. */
+  --u-canvas: 1200;
+  --u: calc(clamp(20rem, 100vw - 2 * var(--gutter), 76rem) / var(--u-canvas));
+
+  /* --- RADIUS ------------------------------------------------------------
+     Deliberately generous. The reference language is organic and soft; a
+     default 8px card radius is the single fastest way to look generic. */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 34px;
+  --r-2xl: 46px;
+  --r-pill: 999px;
+
+  /* --- ELEVATION ---------------------------------------------------------
+     Two-part shadows: a tight contact shadow plus a wide ambient one. A single
+     large blur reads as fog; the pair reads as a physical object on a surface. */
+  --shadow-1:
+    0 1px 2px rgba(12, 20, 38, 0.06), 0 1px 3px rgba(12, 20, 38, 0.08);
+  --shadow-2:
+    0 2px 4px rgba(12, 20, 38, 0.05), 0 12px 24px -8px rgba(12, 20, 38, 0.12);
+  --shadow-3:
+    0 4px 8px rgba(12, 20, 38, 0.06), 0 28px 56px -16px rgba(12, 20, 38, 0.18);
+  --shadow-4:
+    0 8px 16px rgba(12, 20, 38, 0.08), 0 48px 88px -24px rgba(12, 20, 38, 0.24);
+
+  /* Coloured lift for vivid controls — the accent's own hue, never a glow. */
+  --shadow-primary:
+    0 2px 6px color-mix(in srgb, var(--color-primary) 22%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-primary) 38%, transparent);
+  --shadow-primary-hover:
+    0 4px 10px color-mix(in srgb, var(--color-primary) 26%, transparent),
+    0 20px 40px -10px color-mix(in srgb, var(--color-primary) 46%, transparent);
+
+  /* --- MOTION ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Expo-out. Long tail, no overshoot — the arc arrives without a bounce,
+     which is what makes it read as tracking rather than as springing. */
+  --ease-glow: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --d-fast: 160ms;
+  --d-base: 300ms;
+  --d-slow: 600ms;
+  --d-reveal: 900ms;
+
+  /* --- Z-INDEX ------------------------------------------------------------ */
+  --z-scene: 0;
+  --z-content: 10;
+  --z-rail: 30;
+  --z-menu: 55;
+  --z-nav: 60;
+  --z-mega: 70;
+  --z-palette: 90;
+  --z-skip: 100;
+
+  color-scheme: light;
+}
+
+/* ===========================================================================
+   SEMANTIC TOKENS — DARK
+   Applies to the whole document via [data-theme="dark"] on <html>, and to a
+   single band when the attribute sits on that <section>.
+   =========================================================================== */
+[data-theme="dark"] {
+  --color-background: var(--d-void);
+  --color-background-alt: var(--d-graphite);
+  --color-surface: var(--d-graphite);
+  --color-surface-elevated: var(--d-slate);
+  --color-surface-sunken: var(--d-graphite);
+
+  --color-text: var(--d-bone);
+  --color-text-muted: var(--d-mute);
+  --color-text-subtle: var(--d-mute-2);
+
+  --color-line: var(--d-line);
+  --color-line-strong: var(--d-line-strong);
+
+  --color-primary: var(--d-blue);
+  --color-primary-text: var(--d-blue);
+  --color-primary-hover: #7fa1ff;
+  --color-primary-soft: color-mix(in srgb, var(--d-blue) 16%, transparent);
+  --color-on-primary: var(--d-void);
+
+  --color-secondary: var(--d-violet);
+  --color-secondary-hover: #b795ff;
+  --color-accent: var(--d-orange);
+  --color-success: var(--d-green);
+
+  /* On dark ground the electric variants are the legible ones — 10.49:1 and
+     8.80:1 — so the highlights point back at them rather than at the deeper
+     stops, which would sink into the band. */
+  --hl-green: var(--d-green);
+  --hl-orange: var(--d-orange);
+  --color-warning: var(--p-amber);
+  --color-info: var(--d-cyan);
+
+  --cat-intelligence: var(--d-blue);
+  --cat-software: var(--d-violet);
+  --cat-experience: var(--d-orange);
+  --cat-growth: var(--d-green);
+  --cat-continuous: var(--d-cyan);
+
+  /* On dark ground the accents are already the legible values — 5.97 to 11.52
+     against --d-void — so text points straight back at them. Deepening here
+     would sink the label into the band. */
+  --cat-intelligence-text: var(--d-blue);
+  --cat-software-text: var(--d-violet);
+  --cat-experience-text: var(--d-orange);
+  --cat-growth-text: var(--d-green);
+  --cat-continuous-text: var(--d-cyan);
+
+  --color-glass: rgba(15, 19, 32, 0.76);
+  --color-glass-strong: rgba(23, 29, 46, 0.9);
+
+  /* Shadows do almost nothing on a dark ground — depth there comes from
+     surface lightness, so elevation steps are re-expressed as lighter fills
+     and the shadows are kept only as a faint contact edge. */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 20px 48px -16px rgba(0, 0, 0, 0.7);
+  --shadow-4: 0 32px 72px -20px rgba(0, 0, 0, 0.8);
+
+  --shadow-primary:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 12px 28px -10px color-mix(in srgb, var(--d-blue) 40%, transparent);
+  --shadow-primary-hover:
+    0 4px 10px rgba(0, 0, 0, 0.55),
+    0 20px 44px -12px color-mix(in srgb, var(--d-blue) 55%, transparent);
+
+  color-scheme: dark;
+}
+
+/* ===========================================================================
+   PER-CATEGORY ACCENT
+   Any subtree can declare its accent with data-accent, and every control
+   inside inherits it. This is how a violet LLM OS page and a green Agents page
+   share one component library.
+   =========================================================================== */
+[data-accent="intelligence"] {
+  --color-primary: var(--cat-intelligence);
+  --color-primary-text: var(--cat-intelligence-text);
+}
+[data-accent="software"] {
+  --color-primary: var(--cat-software);
+  --color-primary-text: var(--cat-software-text);
+}
+[data-accent="experience"] {
+  --color-primary: var(--cat-experience);
+  --color-primary-text: var(--cat-experience-text);
+}
+[data-accent="growth"] {
+  --color-primary: var(--cat-growth);
+  --color-primary-text: var(--cat-growth-text);
+}
+[data-accent="continuous"] {
+  --color-primary: var(--cat-continuous);
+  --color-primary-text: var(--cat-continuous-text);
+}
+
+[data-accent] {
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 82%, black);
+  --color-primary-soft: color-mix(
+    in srgb,
+    var(--color-primary) 10%,
+    transparent
+  );
+  --shadow-primary:
+    0 2px 6px color-mix(in srgb, var(--color-primary) 22%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--color-primary) 38%, transparent);
+  --shadow-primary-hover:
+    0 4px 10px color-mix(in srgb, var(--color-primary) 26%, transparent),
+    0 20px 40px -10px color-mix(in srgb, var(--color-primary) 46%, transparent);
+}
+
+[data-theme="dark"][data-accent],
+[data-theme="dark"] [data-accent] {
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 78%, white);
+  --color-on-primary: var(--d-void);
+}
+
+/* ===========================================================================
+   LEGACY ALIASES
+   The component layer was written against these names. Mapping them onto the
+   semantic tokens gave the whole library theming without rewriting every rule,
+   and keeps a single source of truth for colour.
+   =========================================================================== */
+:root,
+[data-theme="dark"] {
+  --void: var(--color-background);
+  --obsidian: var(--color-background-alt);
+  --graphite: var(--color-surface);
+  --slate: var(--color-surface-elevated);
+  --edge: var(--color-line);
+  --edge-lit: var(--color-line-strong);
+
+  --bone: var(--color-text);
+  --titanium: var(--color-text-muted);
+  --steel: var(--color-text-subtle);
+  --iron: var(--color-text-subtle);
+
+  --signal: var(--color-primary);
+  --signal-lit: var(--color-primary-hover);
+  --signal-dim: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --signal-wash: var(--color-primary-soft);
+
+  --glass: var(--color-glass);
+  --glass-lit: var(--color-glass-strong);
+
+  --lift-1: var(--shadow-1);
+  --lift-2: var(--shadow-2);
+  --lift-3: var(--shadow-3);
+  --lift-signal: var(--shadow-primary);
+}
+
+/* ===========================================================================
+   THE MOBILE RE-BASE
+
+   Sylva swaps its 1600-unit canvas for a 760-unit one below 900px. The
+   composition is not restructured — it is measured against a narrower canvas,
+   so the whole picture zooms in together.
+
+   Without this the hero scales linearly toward nothing: a 136-unit headline
+   lands at 40px on a 390px screen, smaller than the body copy beneath it.
+
+   Placed at 960px to coincide with the breakpoint where the hero grid collapses
+   to a single column, so the unit change and the layout change happen in the
+   same moment rather than as two separate visible steps.
+   =========================================================================== */
+@media (max-width: 960px) {
+  :root {
+    --u-canvas: 1000;
+  }
+}
+
+/* ===========================================================================
+   THE CHROMATIC SYSTEM
+
+   One spectrum, used as a material rather than as decoration. The hues are
+   tuned toward oil-film iridescence and refracted light — luminous, slightly
+   desaturated at the extremes, never a flat rainbow. Pure red and pure yellow
+   are deliberately absent: they are what make a spectrum read as cheap.
+
+   --chroma-angle is a registered custom property, which is what allows a
+   conic-gradient to be animated at all. Animating a bare gradient string is
+   impossible; animating a registered <angle> is interpolated by the compositor.
+   =========================================================================== */
+@property --chroma-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --chroma-shift {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: false;
+}
+
+/* The angle the glow arc is pointed at, in degrees, as a bare number so the
+   arithmetic in the conic-gradient stays readable.
+
+   Registered for the same reason --chroma-angle is, and it is the reason this
+   effect needs no animation library: an unregistered custom property is an
+   opaque string and jumps between values, a registered <number> is interpolated
+   by the engine. The driver writes a target and CSS eases to it.
+
+   NOT wrapped to 0-360. The driver accumulates, so the value grows or shrinks
+   without bound and the transition always takes the short way round; wrapping
+   it would make the arc sweep the long way every time it crossed zero. */
+@property --glow-start {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+
+:root {
+  /* The spectrum. Eight stops plus a repeat of the first, so the sweep is
+     seamless as the angle wraps. */
+  --c-1: #3b6bff;
+  --c-2: #00c8f0;
+  --c-3: #21d6a8;
+  --c-4: #a8e05f;
+  --c-5: #ffd166;
+  --c-6: #ff7a5c;
+  --c-7: #ff4d97;
+  --c-8: #8b5cf6;
+
+  --chroma-ring: conic-gradient(
+    from var(--chroma-angle),
+    var(--c-1),
+    var(--c-2),
+    var(--c-3),
+    var(--c-4),
+    var(--c-5),
+    var(--c-6),
+    var(--c-7),
+    var(--c-8),
+    var(--c-1)
+  );
+
+  --chroma-sweep: linear-gradient(
+    100deg,
+    var(--c-1),
+    var(--c-2),
+    var(--c-3),
+    var(--c-5),
+    var(--c-6),
+    var(--c-7),
+    var(--c-8),
+    var(--c-1)
+  );
+
+  /* Slow on purpose. Fast iridescence reads as a gaming peripheral. */
+  --chroma-cycle: 14s;
+}

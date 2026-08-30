@@ -1,0 +1,132 @@
+/**
+ * LOCALES
+ *
+ * English at the root, German and French on a path prefix.
+ *
+ * ── WHY ENGLISH IS NOT PREFIXED ─────────────────────────────────────────────
+ *
+ * Moving the existing pages to /en/ would change all sixty-seven URLs at once.
+ * Every one of them is already canonical somewhere: in sitemap.xml, in
+ * feed.xml, in llms.txt, in sixty-five Open Graph cards named after their
+ * paths, and in whatever has begun to index them. A redirect can carry a link
+ * across, but it cannot carry back the weeks of indexing that would be spent
+ * re-establishing pages that were already fine.
+ *
+ * So the default locale is the site as it stands, and the other two are added
+ * beside it. Nothing that exists today moves.
+ *
+ * ── WHY `de` AND `fr`, NOT `de-DE` AND `fr-FR` ──────────────────────────────
+ *
+ * The market these were chosen for is DACH and French-speaking Europe, and
+ * both are several countries. `de-DE` tells a crawler the page is for Germany,
+ * which leaves Austria and Switzerland without an alternate; `fr-FR` does the
+ * same to Belgium and Switzerland. The bare language code covers all of them,
+ * which is what is wanted until there is a reason to write different copy for
+ * one country than for another — at which point the region can be added
+ * without invalidating anything here.
+ *
+ * ── WHAT THIS FILE IS AND IS NOT ────────────────────────────────────────────
+ *
+ * It is the mapping between a path and a locale, in both directions, and
+ * nothing else. No content, no strings, no React. The prerenderer runs it under
+ * Node and the browser runs it in the bundle, so it stays free of both.
+ */
+
+export const LOCALES = ["en", "de", "fr"] as const;
+
+export type Locale = (typeof LOCALES)[number];
+
+/** The locale served without a path prefix. */
+export const DEFAULT_LOCALE: Locale = "en";
+
+/** Locales that carry a prefix, in the order they should be listed. */
+export const PREFIXED_LOCALES: readonly Locale[] = LOCALES.filter(
+  (l) => l !== DEFAULT_LOCALE,
+);
+
+/**
+ * What each locale calls itself.
+ *
+ * Endonyms rather than English names: a language switcher that says "German"
+ * to a German speaker is written for somebody else.
+ */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: "English",
+  de: "Deutsch",
+  fr: "Français",
+};
+
+/**
+ * The `hreflang` value for each locale, and the BCP-47 tag for `<html lang>`.
+ * Identical today; separate constants because they answer different questions
+ * and will diverge the moment a region is added.
+ */
+export const LOCALE_TAGS: Record<Locale, string> = {
+  en: "en",
+  de: "de",
+  fr: "fr",
+};
+
+const PREFIX_RE = new RegExp(`^/(${PREFIXED_LOCALES.join("|")})(?=/|$)`);
+
+export function isLocale(value: string): value is Locale {
+  return (LOCALES as readonly string[]).includes(value);
+}
+
+/**
+ * The locale a path is served in.
+ *
+ * Anything without a known prefix is the default locale, including paths that
+ * do not exist — a 404 is served in English rather than in nothing.
+ */
+export function localeFromPath(path: string): Locale {
+  const m = PREFIX_RE.exec(path);
+  return m && isLocale(m[1]) ? m[1] : DEFAULT_LOCALE;
+}
+
+/**
+ * The path with any locale prefix removed, always beginning with "/".
+ *
+ * `/de/services/llm-os` → `/services/llm-os`
+ * `/de`                 → `/`
+ */
+export function stripLocale(path: string): string {
+  const bare = path.replace(PREFIX_RE, "");
+  return bare === "" ? "/" : bare;
+}
+
+/**
+ * The same page in another locale.
+ *
+ * Takes any path, in any locale, so callers never have to strip first — the
+ * one-argument form is what a language switcher needs and the two-argument
+ * form is what the prerenderer needs, and they must not be able to disagree.
+ */
+export function localePath(path: string, locale: Locale): string {
+  const bare = stripLocale(path);
+  if (locale === DEFAULT_LOCALE) return bare;
+  return bare === "/" ? `/${locale}` : `/${locale}${bare}`;
+}
+
+/**
+ * Every alternate for a page, for the `hreflang` block.
+ *
+ * Includes the page's own locale: a set of alternates that omits the current
+ * page is a common and quiet mistake — the spec expects each page in a set to
+ * list every page in that set, itself included, or crawlers may treat the
+ * relationship as unconfirmed.
+ *
+ * `x-default` points at the default locale rather than at a language selector,
+ * because there is no selector page here and English is what an unmatched
+ * visitor should be given.
+ */
+export function alternates(path: string): { hreflang: string; path: string }[] {
+  const bare = stripLocale(path);
+  return [
+    ...LOCALES.map((l) => ({
+      hreflang: LOCALE_TAGS[l],
+      path: localePath(bare, l),
+    })),
+    { hreflang: "x-default", path: localePath(bare, DEFAULT_LOCALE) },
+  ];
+}

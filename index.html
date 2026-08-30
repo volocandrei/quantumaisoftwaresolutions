@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--
+      LIGHT, NOT DARK, AND NOT "light dark".
+
+      These both said dark, and both were wrong. lib/useTheme.ts boots the
+      document light for everyone and deliberately does NOT read
+      prefers-color-scheme — the light experience is the brand, and a visitor
+      whose OS happens to be dark should still meet it first.
+
+      Declaring `dark` here told the browser the opposite: paint the canvas
+      near-black before any CSS arrives, and render form controls and scrollbars
+      for a dark UA theme. The visible cost was a dark flash on first paint of
+      every page, for every visitor, before the stylesheet landed.
+
+      `light dark` would be the usual answer and is also wrong here, because it
+      hands the decision back to the OS preference this site does not follow —
+      reintroducing the same flash for anyone browsing in dark mode.
+
+      theme-color is kept in sync with the theme toggle at runtime (useTheme),
+      so the mobile browser chrome follows a visitor who chooses dark.
+    -->
+    <meta name="theme-color" content="#f6f8fb" />
+    <meta name="color-scheme" content="light" />
+
+    <!--
+      ICONS. Deliberately ABOVE the SEO markers: scripts/prerender.mjs replaces
+      only the block between them, so anything that must survive on all 58
+      routes belongs out here.
+
+      The SVG is what every current browser uses. The 32px PNG covers Safari
+      below 16.4 and older Edge, and declaring any icon at all is what stops the
+      browser falling back to requesting /favicon.ico — which did not exist, so
+      every page load was taking a 404.
+    -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- SEO:START
+      Everything between these markers is REPLACED PER ROUTE at build time by
+      scripts/prerender.mjs, which writes one static HTML file per URL with that
+      page's real title, description, canonical and JSON-LD baked in.
+
+      That is what makes the metadata visible to crawlers and social unfurlers,
+      which read the raw HTML response and never run the JavaScript that
+      lib/useSeo.ts depends on. The values below are the homepage's, and are
+      what a request that somehow bypasses the prerendered files still gets.
+
+      Do not hand-edit these tags for a specific page — edit src/lib/routes.ts,
+      which the prerenderer and the running app both read.
+    -->
+    <title>Quantum AI — Intelligent systems, software and automation</title>
+    <meta
+      name="description"
+      content="QuantumAISoftwareSolutions designs and engineers AI systems, intelligent software and automation for companies whose data was never designed to be modelled."
+    />
+    <link rel="canonical" href="https://quantumaisoftwaresolutions.com/" />
+
+    <meta property="og:site_name" content="QuantumAISoftwareSolutions" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Quantum AI — Intelligent systems, software and automation"
+    />
+    <meta
+      property="og:description"
+      content="We design and engineer AI systems, intelligent software and automation — and hand them over running."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- SEO:END -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      TWO FAMILIES, ONE SYSTEM.
+
+      Geist and Geist Mono are members of the same superfamily, which is what
+      makes a display headline, a button, a navigation item and a technical
+      readout read as one voice rather than three. The previous pairing —
+      Archivo, IBM Plex Mono — was two unrelated designs sharing a page.
+
+      Geist is drawn for interfaces at both extremes: it holds together at
+      10px in a metadata label and stays tight and engineered at 160px in a
+      hero, which is the whole range this site asks of it. Both axes are
+      variable, so the full weight range costs two files.
+
+      Newsreader survives for exactly one job — long-form article prose — plus
+      the italic accent word in the hero. A serif reading column is the reason
+      /insights does not look like a product page, and that is a strong enough
+      reason to keep a third file. It is loaded in two optical sizes only.
+    -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

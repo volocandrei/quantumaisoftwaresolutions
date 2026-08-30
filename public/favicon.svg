@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Quantum AI">
+  <!--
+    THE MARK: a lit core inside a tilted orbit.
+
+    The same motif as the Open Graph card (scripts/make-og.mjs), reduced to the
+    two elements that survive 16 pixels. The card can afford three rings and
+    seven satellites; a browser tab cannot, and a favicon that turns to mush at
+    its most common size is decoration rather than identification.
+
+    The ring is an ellipse on a tilt rather than a concentric circle, which is
+    the whole difference between reading as an orbit and reading as a target.
+
+    Kept geometric rather than typographic on purpose: a letterform at 16px
+    depends on hinting we do not control, and "Q" has a tail that disappears
+    first. Three shapes, no text, no font dependency.
+
+    The field is the brand's own blue into violet. A favicon needs a dark, vivid
+    ground — this site is white-first everywhere else, but a white icon vanishes
+    into the tab strip of every browser that has one.
+
+    If this changes, change scripts/make-icons.mjs with it: that draws the same
+    geometry in pixels for the raster sizes, and the two can drift.
+  -->
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b6bff" />
+      <stop offset="0.55" stop-color="#5a5cf8" />
+      <stop offset="1" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#field)" />
+
+  <g transform="rotate(-27 32 32)">
+    <ellipse
+      cx="32"
+      cy="32"
+      rx="23"
+      ry="10.5"
+      fill="none"
+      stroke="#fff"
+      stroke-width="4"
+      stroke-opacity="0.9"
+    />
+  </g>
+
+  <!-- Punches a gap so the core reads as a separate body rather than as a bulge
+       in the ring. Filled from the same gradient at the same coordinates, so it
+       is indistinguishable from the field behind it. -->
+  <circle cx="32" cy="32" r="11" fill="url(#field)" />
+  <circle cx="32" cy="32" r="8" fill="#fff" />
+</svg>

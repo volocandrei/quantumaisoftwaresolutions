@@ -1,0 +1,650 @@
+/* ===========================================================================
+   THE CHROMATIC MATERIAL
+
+   A reusable surface, not a button style. Anything that should read as a
+   polished, light-refracting object composes from the same three parts:
+
+     the ring    an animated spectrum around the perimeter
+     the bloom   a blurred copy of the ring, revealed on hover
+     the gloss   a top-down inner highlight, which is what makes a surface
+                 read as convex rather than printed
+
+   The ring is a conic-gradient on a pseudo-element sitting 1.5px outside the
+   element, with the opaque surface painted over it. Only the border shows — a
+   thin spectrum of light around the edge — and the whole effect costs two
+   compositor layers rather than a stack of animated DOM nodes.
+
+   Everything here is deliberately slow. Fast iridescence reads as a gaming
+   peripheral; slow iridescence reads as material.
+   =========================================================================== */
+
+/* THE RING is NOT a pseudo-element.
+   ────────────────────────────────────────────────────────────────────────────
+   The obvious implementation — a conic-gradient on ::before at a negative
+   z-index — does not work, and the reason is worth recording. `isolation:
+   isolate` makes the element a stacking context, and within one the painting
+   order is: the element's own background FIRST, then its negative-z children.
+   So the ring paints on top of the surface it is supposed to frame, and the
+   control renders as a solid rainbow blob.
+
+   The technique that does work needs no extra element at all: a transparent
+   border with two background layers, one clipped to padding-box (the opaque
+   surface) and one to border-box (the spectrum). The border area is the only
+   place the gradient is visible, which is exactly a spectrum edge.
+
+   ::after is left free for the bloom, and .chroma deliberately does NOT
+   isolate, so that bloom can sit behind the element rather than over it. */
+.chroma {
+  position: relative;
+}
+
+/* The bloom: a blurred copy of the spectrum, behind the control, revealed on
+   hover. z-index -1 on a non-isolating parent puts it under the background. */
+.chroma::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--chroma-ring);
+  filter: blur(15px);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity var(--d-base) var(--ease-out),
+    transform var(--d-base) var(--ease-out);
+  animation: chroma-spin var(--chroma-cycle) linear infinite;
+  pointer-events: none;
+}
+
+.chroma:hover::after,
+.chroma:focus-visible::after {
+  opacity: 0.6;
+  transform: scale(1.04);
+}
+
+@keyframes chroma-spin {
+  to {
+    --chroma-angle: 360deg;
+  }
+}
+
+/* Iridescent text. The sweep travels; the element does not move.
+   The selector is doubled deliberately: component rules like .hero__title em
+   set a colour at (0,1,1) and would otherwise win over a single class, leaving
+   the text solid. (0,2,0) beats that without reaching for !important. */
+.chroma-text,
+.chroma-text.chroma-text {
+  background: var(--chroma-sweep);
+  background-size: 300% 100%;
+  background-position: var(--chroma-shift) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chroma-drift calc(var(--chroma-cycle) * 1.4) linear infinite;
+}
+
+@keyframes chroma-drift {
+  to {
+    --chroma-shift: 300%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   THE CHROMATIC BUTTON — the primary CTA of the whole site
+
+   A light inner surface held inside a moving spectrum edge, with a gloss above
+   it and a real shadow beneath. The target is a small piece of polished
+   material, not a rectangle with a gradient on it.
+   --------------------------------------------------------------------------- */
+/* The gloss is a background LAYER, not a child element.
+   ::before and ::after are already spent on the ring and the bloom, and a real
+   child would mean touching every call site. A two-layer background produces
+   the same convex highlight, and sliding its position on hover is what sells
+   the surface as reflective rather than illustrated. */
+/* Three layers, in paint order:
+     1. the gloss   padding-box, a convex top-down highlight that slides on hover
+     2. the surface padding-box, opaque, hides the gradient from the interior
+     3. the ring    border-box, visible only in the 1.5px border
+   Sliding layer 1 rather than fading it is what makes the control read as a
+   reflective object catching the light differently as it moves. */
+.btn--chromatic {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.45) 42%,
+        rgba(255, 255, 255, 0) 76%
+      )
+      padding-box,
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--chroma-ring) border-box;
+  background-size:
+    100% 200%,
+    auto,
+    auto;
+  background-position:
+    0% 0%,
+    0% 0%,
+    0% 0%;
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  box-shadow:
+    var(--shadow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  animation: chroma-spin var(--chroma-cycle) linear infinite;
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    background-position var(--d-slow) var(--ease-out);
+}
+
+.btn--chromatic:hover {
+  transform: translateY(-2px);
+  background-position:
+    0% 55%,
+    0% 0%,
+    0% 0%;
+  box-shadow:
+    var(--shadow-3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.btn--chromatic:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow:
+    var(--shadow-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Disabled drains the colour rather than fading the control, so the object
+   still reads as present and merely inert. */
+.btn--chromatic:disabled {
+  opacity: 1;
+  color: var(--color-text-subtle);
+}
+
+.btn--chromatic:disabled::before,
+.btn--chromatic:disabled::after {
+  filter: grayscale(1);
+  opacity: 0.3;
+  animation-play-state: paused;
+}
+
+/* On a dark ground the inner surface follows the theme, so the spectrum edge
+   sits against graphite instead of white. */
+/* MUST restate all three layers. Setting background-image/-color as longhands
+   replaces the layer list from the shorthand above and silently drops the
+   border-box ring, leaving a plain dark pill. */
+[data-theme="dark"] .btn--chromatic {
+  background:
+    linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.06) 42%,
+        rgba(255, 255, 255, 0) 76%
+      )
+      padding-box,
+    linear-gradient(
+        var(--color-surface-elevated),
+        var(--color-surface-elevated)
+      )
+      padding-box,
+    var(--chroma-ring) border-box;
+  background-size:
+    100% 200%,
+    auto,
+    auto;
+  background-position:
+    0% 0%,
+    0% 0%,
+    0% 0%;
+  background-repeat: no-repeat;
+  box-shadow:
+    var(--shadow-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .btn--chromatic:hover {
+  background-position:
+    0% 55%,
+    0% 0%,
+    0% 0%;
+}
+
+[data-theme="dark"] .chroma-card,
+[data-theme="dark"] .chroma-badge {
+  background:
+    linear-gradient(
+        var(--color-surface-elevated),
+        var(--color-surface-elevated)
+      )
+      padding-box,
+    var(--chroma-ring) border-box;
+}
+
+/* ---------------------------------------------------------------------------
+   CHROMATIC SURFACES
+   --------------------------------------------------------------------------- */
+
+/* A card carrying the spectrum on its edge. Reserved for the one or two cards
+   per page that should read as objects rather than as containers. */
+.chroma-card {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--chroma-ring) border-box;
+  box-shadow: var(--shadow-2);
+  animation: chroma-spin calc(var(--chroma-cycle) * 1.6) linear infinite;
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.chroma-card::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--chroma-ring);
+  filter: blur(22px);
+  opacity: 0;
+  transition: opacity var(--d-slow) var(--ease-out);
+  animation: chroma-spin calc(var(--chroma-cycle) * 1.6) linear infinite;
+  pointer-events: none;
+}
+
+.chroma-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-4);
+}
+
+.chroma-card:hover::after {
+  opacity: 0.42;
+}
+
+/* A hairline of spectrum along a card top — personality without turning the
+   card into a colour field. */
+.chroma-edge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--chroma-sweep);
+  background-size: 300% 100%;
+  background-position: var(--chroma-shift) 50%;
+  animation: chroma-drift calc(var(--chroma-cycle) * 1.2) linear infinite;
+  pointer-events: none;
+}
+
+/* The same bar in the section's own category colour, which is what most cards
+   get — the spectrum stays rare enough to remain special. */
+/*
+ * THE ACCENT EDGE — REMOVED.
+ *
+ * It was a 2px accent bar that wiped across the top edge of a card on hover.
+ * Two earlier passes corrected it: down from a permanent scaleX(0.3) stub on
+ * every card, and down from 3px to 2px. This one deletes it, and the reason is
+ * that it could not be made to sit on the card at all.
+ *
+ * WHY IT BROKE. Nearly every element that carried it is also [data-tilt], which
+ * sets `transform-style: preserve-3d` and `perspective(900px)` and lifts the
+ * card `translateZ(10px)` under the cursor. A zero-thickness pseudo-element
+ * pinned to `top: 0` is then projected in that 3D space, and at the card's very
+ * edge the projection pushes it clear of the card's own silhouette. On hover
+ * the bar visibly detached: floating above the top edge and overhanging both
+ * sides. On every card, on every page.
+ *
+ * WHY NOT JUST SHRINK IT. The separation is vertical. A narrower or thinner bar
+ * is a smaller line in the same wrong place — it reduces how much of the defect
+ * you see without removing it.
+ *
+ * WHY DELETING COSTS NOTHING. Hover on these cards was already answered five
+ * ways: the lift from .mesh__cell--hot, a stronger shadow, the border taking
+ * the accent, the specular highlight tracking the cursor, and the arrow sliding
+ * and colouring. This was a sixth signal for the same event, and the only one
+ * that did not work. Category colour at rest is still carried by the
+ * accent-coloured index number, which is information rather than ornament.
+ *
+ * The class was stripped from all 19 call sites in the same change, so nothing
+ * is left referring to a rule that no longer exists.
+ */
+
+.chroma-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--chroma-ring) border-box;
+  color: var(--color-text);
+  box-shadow: var(--shadow-1);
+  animation: chroma-spin calc(var(--chroma-cycle) * 1.3) linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   AMBIENT CHROMATIC LIGHT
+   Large, very soft colour fields behind a CTA — blurred past the point of
+   being a shape, so they read as light in the room rather than as blobs.
+   --------------------------------------------------------------------------- */
+.chroma-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.chroma-ambient span {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  max-width: 640px;
+  max-height: 640px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.42;
+}
+
+.chroma-ambient span:nth-child(1) {
+  left: -10%;
+  top: -26%;
+  background: radial-gradient(circle, var(--c-1), transparent 65%);
+}
+
+.chroma-ambient span:nth-child(2) {
+  right: -8%;
+  top: 0%;
+  background: radial-gradient(circle, var(--c-7), transparent 65%);
+}
+
+.chroma-ambient span:nth-child(3) {
+  left: 34%;
+  bottom: -32%;
+  background: radial-gradient(circle, var(--c-3), transparent 65%);
+}
+
+[data-theme="dark"] .chroma-ambient span {
+  opacity: 0.3;
+}
+
+/* ---------------------------------------------------------------------------
+   PAGE TRANSITION
+   A chromatic band sweeps the viewport and the next page emerges beneath it,
+   rather than the whole document cross-fading.
+   --------------------------------------------------------------------------- */
+.pagewipe {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  transform: translateY(101%);
+}
+
+.pagewipe[data-run="true"] {
+  animation: pagewipe 720ms var(--ease-in-out);
+}
+
+.pagewipe span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+}
+
+.pagewipe span::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  background: var(--chroma-sweep);
+  background-size: 200% 100%;
+}
+
+@keyframes pagewipe {
+  0% {
+    transform: translateY(101%);
+  }
+  45% {
+    transform: translateY(0);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-101%);
+  }
+}
+
+/* ============================================================ THE GLOW ===
+
+   The fourth part of the chromatic material: an arc of the spectrum, pointed
+   at the cursor.
+
+   The ring, the bloom and the gloss above are all ambient — they say "this is a
+   polished object". This one is directional: it says "this object knows where
+   you are". That makes it the strongest signal in the set, so it is applied to
+   whole surfaces the reader is choosing between, not to controls.
+
+   Ported from Aceternity's GlowingEffect. The original is a Tailwind component
+   that builds its arc out of a four-layer mask-composite chain and drives the
+   angle from a JS animation library. Neither survives the trip, and neither
+   needs to:
+
+   THE ARC IS IN THE BACKGROUND, NOT THE MASK. The original masks a full-bleed
+   spectrum down to an arc with `mask-composite: intersect` over three layers,
+   which buys `background-attachment: fixed` — a colour field shared across
+   every card — at the cost of a construction that behaves differently under the
+   -webkit- prefix, where the legacy keywords are not the same operators. Here
+   the arc is a conic-gradient with transparent ends, and the mask is the plain
+   two-layer ring already proven on `.opt[aria-pressed]` in systems.css. Same
+   result, one technique the codebase already relies on, no third spelling of
+   mask-composite to keep working.
+
+   THE ANGLE IS ANIMATED BY CSS. --glow-start is registered (tokens.css), so a
+   transition interpolates it. The driver in lib/useGlow.ts writes a target and
+   stops. That is the whole reason this port adds no dependency.
+
+   THE HUES ARE THIS SITE'S. The original hardcodes #dd7bbb / #d79f1e / #5a922c
+   / #4c7894 — pink, gold, olive, steel. Those are Aceternity's brand, not ours,
+   and dropping them in would have put a second, unrelated spectrum on a page
+   that already has one. The arc runs through --c-2, --c-1 and --c-8 instead:
+   cyan into blue into violet, a slice of the same eight-stop spectrum the
+   buttons and the headline sweep use.
+
+   THERE IS A BLOOM. Aceternity's demo sits on near-black, where a 2px ring at
+   full saturation is loud. On this site it sits on a white card, where the same
+   ring is nearly invisible — the reference and the destination have opposite
+   grounds, so matching the reference's construction exactly would have meant
+   not matching its effect at all. The bloom is the missing two thirds: it is
+   what `.chroma::after` already does for every other chromatic surface here,
+   and the doctrine at the top of this file names it as part of the material.
+   =========================================================================== */
+
+.has-glow {
+  position: relative;
+}
+
+.glow {
+  /* One definition, used by the ring and by the bloom. Declared as a custom
+     property for the same reason --chroma-ring is: a gradient that two rules
+     need should exist once, and the var() references inside it resolve at use
+     time, so --glow-start still animates. */
+  --glow-arc: conic-gradient(
+    from calc((var(--glow-start, 0) - var(--glow-spread, 20)) * 1deg),
+    transparent 0deg,
+    var(--c-2) calc(var(--glow-spread, 20) * 0.55deg),
+    var(--c-1) calc(var(--glow-spread, 20) * 1deg),
+    var(--c-8) calc(var(--glow-spread, 20) * 1.45deg),
+    transparent calc(var(--glow-spread, 20) * 2deg)
+  );
+
+  /* The ring: paint the whole box, subtract the content box, and what is left
+     is the padding band — a border of arbitrary thickness any gradient can
+     fill. Both spellings, because the unprefixed `exclude` and the WebKit `xor`
+     are the same operator under different names and Safari still wants its own.
+   */
+  --glow-ring: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+
+  position: absolute;
+  /* Inset zero rather than the original's negative outset. The ring is then
+     drawn on the host's own edge, which means `border-radius: inherit` is
+     exactly right — outsetting needs radius plus offset, and there is no way to
+     read the host's radius from here to add to it. It also looks better: the
+     card's existing border lights up rather than being ringed by a second one.
+   */
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--glow-width, 1px);
+  pointer-events: none;
+  z-index: 1;
+
+  background: var(--glow-arc);
+  -webkit-mask: var(--glow-ring);
+  -webkit-mask-composite: xor;
+  mask: var(--glow-ring);
+  mask-composite: exclude;
+
+  /* Visibility is the driver's --glow-active alone. An earlier version also
+     OR'd in a resting floor from the `glow` prop, which looked reasonable and
+     was wrong: with the driver live, every card the cursor is NOT near would
+     then paint its arc at full opacity, frozen at the twelve o'clock the angle
+     starts at. Four cards, three of them permanently lit at the top edge. The
+     resting state belongs to [data-glow-static] below, which is the case where
+     there is no cursor to point at in the first place. */
+  opacity: var(--glow-active, 0);
+  transition:
+    opacity var(--d-base) var(--ease-out),
+    --glow-start var(--glow-duration, 2s) var(--ease-glow);
+}
+
+/* The bloom. Same arc, a wider band, blurred, and inset outward so the colour
+   spills onto the page rather than onto the card's own white.
+
+   It is masked to a ring like the arc is, which is what keeps it off the copy:
+   a blurred conic wedge would wash across the whole card, a blurred conic RING
+   only ever exists near the edge. z-index -1 then keeps it under the sharp arc
+   inside .glow's own stacking context, so the crisp line always reads on top of
+   its own halo.
+
+   Note it is under the arc, not under the CARD. .glow carries z-index 1 and so
+   opens a stacking context; a negative z-index inside one cannot escape it to
+   get behind the parent's background. That is the same constraint documented on
+   .chroma at the top of this file, and the reason the effect is built to not
+   need it: with the band masked to a ring there is nothing for the card
+   background to have to hide. */
+.glow::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--glow-width, 1px) * -2);
+  z-index: -1;
+  border-radius: inherit;
+  padding: calc(var(--glow-width, 1px) * 3);
+  background: var(--glow-arc);
+  -webkit-mask: var(--glow-ring);
+  -webkit-mask-composite: xor;
+  mask: var(--glow-ring);
+  mask-composite: exclude;
+  filter: blur(calc(var(--glow-width, 1px) * 4));
+  opacity: var(--glow-bloom, 0.9);
+}
+
+/* Blur is opt-in because a filter promotes the element to its own layer whether
+   or not it has anything to do. At 0 the attribute is absent and so is the
+   layer. */
+.glow[data-glow-blur] {
+  filter: blur(var(--glow-blur));
+}
+
+/* The resting state, and it is a full ring rather than a dimmed arc.
+
+   An arc has to point somewhere. With no cursor to point at — a touch screen,
+   a reduced-motion preference, or simply before the pointer has arrived — it
+   would sit at twelve o'clock, which reads as a highlight someone forgot to
+   finish rather than as a resting state. The full spectrum ring is the same
+   material at rest, and it is what `.chroma` already uses. */
+.glow[data-glow-static] {
+  opacity: 1;
+  --glow-arc: var(--chroma-ring);
+  animation: chroma-spin var(--chroma-cycle) linear infinite;
+}
+
+/* Single-hue variant. Reads --color-primary, so on a subtree carrying
+   data-accent the glow takes that section's colour instead of the spectrum —
+   which is what makes it usable on a grid where every card is already a
+   different hue. */
+.glow--accent {
+  --glow-arc: conic-gradient(
+    from calc((var(--glow-start, 0) - var(--glow-spread, 20)) * 1deg),
+    transparent 0deg,
+    color-mix(in srgb, var(--color-primary) 55%, transparent)
+      calc(var(--glow-spread, 20) * 0.5deg),
+    var(--color-primary) calc(var(--glow-spread, 20) * 1deg),
+    color-mix(in srgb, var(--color-primary) 55%, transparent)
+      calc(var(--glow-spread, 20) * 1.5deg),
+    transparent calc(var(--glow-spread, 20) * 2deg)
+  );
+}
+
+.glow--accent[data-glow-static] {
+  --glow-arc: linear-gradient(
+    var(--color-primary),
+    color-mix(in srgb, var(--color-primary) 35%, transparent)
+  );
+  animation: none;
+}
+
+/* Monochrome variant, for use over imagery or a dark surface where a spectrum
+   would fight whatever is underneath. */
+.glow--white {
+  --glow-arc: conic-gradient(
+    from calc((var(--glow-start, 0) - var(--glow-spread, 20)) * 1deg),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.55) calc(var(--glow-spread, 20) * 0.5deg),
+    #fff calc(var(--glow-spread, 20) * 1deg),
+    rgba(255, 255, 255, 0.55) calc(var(--glow-spread, 20) * 1.5deg),
+    transparent calc(var(--glow-spread, 20) * 2deg)
+  );
+}
+
+.glow--white[data-glow-static] {
+  --glow-arc: rgba(255, 255, 255, 0.45);
+  animation: none;
+}
+
+/* Dark mode needs less bloom, not more. The spill is additive light against the
+   page behind it, and on a near-black ground the same opacity that reads as a
+   halo on white reads as a flare. */
+[data-theme="dark"] .glow {
+  --glow-bloom: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chroma::after,
+  .btn--chromatic,
+  .chroma-card,
+  .chroma-card::after,
+  .chroma-edge::before,
+  .chroma-text,
+  .glow[data-glow-static] {
+    animation: none;
+  }
+
+  .pagewipe[data-run="true"] {
+    animation: none;
+  }
+}

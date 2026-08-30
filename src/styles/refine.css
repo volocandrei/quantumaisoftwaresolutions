@@ -1,0 +1,855 @@
+/* ===========================================================================
+   REFINE — the design QA pass.
+
+   Loaded after every other stylesheet except chromatic.css. Everything here is
+   a correction found by auditing the built site rather than a new component,
+   and each rule records what was wrong.
+
+   Three themes run through it:
+
+   1. Scale. The type system got significantly larger, which exposed every
+      place a component had been sized against the old one.
+   2. Subtraction. Decorative lines, permanent accent stubs and cards that were
+      lists in disguise are removed rather than restyled.
+   3. Consistency. One radius ladder, one shadow ladder, one label register.
+   =========================================================================== */
+
+/* ============================================================= STRATUM === */
+
+/*
+ * Replaces the seven single-word cards on the homepage. One object, hairline
+ * separated, with a line of real content per layer.
+ *
+ * Seven items is the awkward count: any auto-fit grid breaks it 5+2 or 4+3 and
+ * leaves a hole. A strip has no such problem — it simply wraps, and because
+ * there are no card edges the wrap does not read as a broken grid.
+ */
+.stratum {
+  list-style: none;
+  margin: var(--s-9) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  border-block: 1px solid var(--color-line);
+}
+
+/*
+ * Rules on the container, not on the items. A per-item bottom border stops
+ * wherever the last row runs out of items — with seven items in five columns
+ * that produced a rule two-fifths of the way across the page, which reads as a
+ * rendering bug rather than as structure.
+ *
+ * The vertical hairlines between columns carry the division; the two rows are
+ * separated by their own padding.
+ */
+.stratum__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: var(--s-6) var(--s-5) var(--s-7) 0;
+  transition: background var(--d-base) var(--ease-out);
+}
+
+/* A hairline between columns rather than a border on each item, so the strip
+   reads as one divided surface instead of a row of adjacent boxes. */
+.stratum__item + .stratum__item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--s-5) * -0.5);
+  top: var(--s-6);
+  bottom: var(--s-6);
+  width: 1px;
+  background: var(--color-line);
+}
+
+.stratum__item:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 5%, transparent),
+    transparent 70%
+  );
+}
+
+.stratum__n {
+  font: 500 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.16em;
+  color: var(--color-primary-text);
+}
+
+.stratum__name {
+  font: 600 var(--t-md) / 1.04 var(--display);
+  letter-spacing: var(--tr-title);
+  color: var(--color-text);
+}
+
+.stratum__note {
+  margin-top: 0.15rem;
+  font: 400 var(--t-sm) / 1.42 var(--ui);
+  color: var(--color-text-muted);
+  max-width: 22ch;
+}
+
+/* ====================================================== RADIUS LADDER === */
+
+/*
+ * The audit found six radii in play across card types that sit next to each
+ * other on the same screen. The ladder is now three steps and each has a job:
+ *
+ *   --r-sm   controls and chips
+ *   --r-lg   content cards — the default, and by far the most common
+ *   --r-xl   containers that hold other cards
+ *   --r-2xl  the closing panel, which is the only full-bleed surface
+ *
+ * --r-md and --r-xs survive for inputs and inline marks respectively. What is
+ * removed is the habit of picking one per component.
+ */
+.mesh__cell,
+.phase,
+.acard,
+.faq__item,
+.apat,
+.cmp__col,
+.who__item,
+.ba,
+.stagecard,
+.panel {
+  border-radius: var(--r-lg);
+}
+
+.anat,
+.fdetail,
+.tkw,
+.belief,
+.caprow,
+.stackmap__pane {
+  border-radius: var(--r-xl);
+}
+
+/* ======================================================= LABEL SYSTEM === */
+
+/*
+ * Every small uppercase label on the site now resolves to one of two registers:
+ * `meta` for section eyebrows and card indexes, `micro` for the smallest
+ * technical annotations. The audit found nine separate hand-set combinations of
+ * size, weight and tracking doing the same job.
+ *
+ * Both moved up a step with the type scale. At the previous 10px an all-caps
+ * mono label with 0.16em tracking was legible only to someone looking for it.
+ */
+.meta,
+.panel__index,
+.readout__k,
+.apat__tier,
+.cmp__n,
+.belief__n,
+.phase__n,
+.acard__idx,
+.faq__idx,
+.caprow__n,
+.builds__n,
+.stratum__n,
+.tkw__n,
+.tier__n {
+  font-size: var(--t-meta);
+  letter-spacing: 0.15em;
+}
+
+/* The 9px hand-set labels found in four files. */
+.cmp__tenth-k,
+.apat__rows dt,
+.prereq__k,
+.rails__label,
+.fstage__kind,
+.runline__n {
+  font-size: var(--t-micro);
+}
+
+/* ============================================== CARD TITLES & BODIES === */
+
+/*
+ * Card titles were --t-md, which the new scale takes to 34px — correct for a
+ * feature card, far too large for a dense list of twelve. Titles now sit one
+ * step below section headings and are set by role rather than by component.
+ */
+.panel__title,
+.cmp__name,
+.apat__name,
+.acard__name,
+.phase__name,
+.capitem__n,
+.dpane__title,
+.fdetail__title,
+.anat__title {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: var(--tr-title);
+  line-height: 1.06;
+  color: var(--color-text);
+}
+
+.panel__title,
+.cmp__name,
+.apat__name,
+.acard__name,
+.phase__name,
+.fdetail__title {
+  font-size: clamp(1.1875rem, 1.06rem + 0.55vw, 1.5rem);
+}
+
+.dpane__title,
+.anat__title {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+}
+
+/*
+ * Card body copy was 15px muted grey. Against a near-black title at the new
+ * scale that is a caption, not supporting copy. Up a step and darker.
+ */
+.panel__body,
+.cmp__line,
+.acard__short,
+.phase__body,
+.apat__rows dd,
+.dpane__body,
+.fdetail__body,
+.anat__body,
+.stagecard__body,
+.who__item,
+.belief__body p,
+.refuse__b {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--color-text) 55%, var(--color-text-muted));
+}
+
+/* ========================================================= LIST ITEMS === */
+
+.dpane__list li,
+.anat__list li,
+.stagecard__list li,
+.cmp__list li,
+.tkw__list li {
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+/* ============================================================== TAGS === */
+
+.tag {
+  font-size: var(--t-micro);
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--r-sm);
+}
+
+/* ============================================== VERTICAL RHYTHM ======== */
+
+/*
+ * Section padding was tuned against 64px headings. At 88–112px the same
+ * padding reads as crowding — a large heading needs proportionally more space
+ * above it, not the same amount.
+ */
+.band {
+  padding-block: clamp(4.5rem, 8vw, 9rem);
+}
+
+.band--tight {
+  padding-block: clamp(2rem, 3.5vw, 3.5rem);
+}
+
+/* A section head followed immediately by a grid needs more separation now that
+   the head is twice the size it was. */
+.mesh,
+.explorer,
+.builds,
+.who,
+.phases,
+.faq,
+.agrid,
+.apats,
+.cmp,
+.beliefs,
+.refuse,
+.capmap {
+  margin-top: var(--s-9);
+}
+
+/* ============================================== CORRECTION: .stray ======= */
+
+/*
+ * REGRESSION, CAUGHT AND REVERTED.
+ *
+ * A previous pass in this file set `.stray { display: none }` on the
+ * assumption that it was a leftover decorative mark. It is not: it is the
+ * layout class on the 404 page section (src/pages/NotFound.tsx), and the rule
+ * hid the entire not-found experience.
+ *
+ * Nothing else on the site uses it, which is exactly why the name read as
+ * decorative and why the mistake was easy to make. The class is left as-is and
+ * this note stands in place of the deletion.
+ */
+
+/* ============================================================= DARK ==== */
+
+/*
+ * Dark sections were running body copy at --color-text-muted, which on the
+ * dark palette resolves to a mid grey against near-black. That is the exact
+ * low-contrast pairing the brief rules out.
+ */
+[data-theme="dark"] .panel__body,
+[data-theme="dark"] .cmp__line,
+[data-theme="dark"] .acard__short,
+[data-theme="dark"] .phase__body,
+[data-theme="dark"] .apat__rows dd,
+[data-theme="dark"] .dpane__body,
+[data-theme="dark"] .fdetail__body,
+[data-theme="dark"] .anat__body,
+[data-theme="dark"] .stagecard__body,
+[data-theme="dark"] .who__item,
+[data-theme="dark"] .belief__body p,
+[data-theme="dark"] .refuse__b,
+[data-theme="dark"] .stratum__note {
+  color: color-mix(in srgb, var(--color-text) 74%, var(--color-text-muted));
+}
+
+[data-theme="dark"] .lede {
+  color: color-mix(in srgb, var(--color-text) 94%, var(--color-text-muted));
+}
+
+/* =========================================================== MOBILE ==== */
+
+@media (max-width: 720px) {
+  /*
+   * Mobile typography is authored, not shrunk. The fluid clamps already land
+   * the hero around 56px and section headings around 38px on a 390px screen,
+   * which is deliberately large — a confident heading is the one thing a phone
+   * layout most easily loses.
+   *
+   * What does need adjusting is measure: a ch-capped heading designed for a
+   * 1216px column has no reason to be capped at all when the column is 358px.
+   */
+  .t-display,
+  .t-mega,
+  .t-xxl,
+  .t-xl,
+  .t-lg {
+    max-width: none;
+  }
+
+  .lede {
+    max-width: none;
+  }
+
+  /* Buttons stay full-size on mobile. A CTA that shrinks on the device most
+     people will actually use it on is the wrong trade. */
+  .actions {
+    gap: 0.75rem;
+  }
+
+  .actions .btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stratum__item + .stratum__item::before {
+    display: none;
+  }
+
+  .stratum__note {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stratum__item:hover {
+    background: none;
+  }
+}
+
+/* ============================================== PAGE HERO COMPOSITION === */
+
+/*
+ * The art hero is now two blocks stacked, not two columns side by side:
+ *
+ *   row 1   eyebrow + headline, full width
+ *   row 2   lede / readout / actions   |   diagram
+ *
+ * See the note in PageHero.tsx for why. The practical effect is that every
+ * page H1 gets the full 1216px measure instead of 700px, which is the
+ * difference between a two-line headline and a four-line stack of orphans.
+ */
+.phero--art {
+  display: block;
+}
+
+.phero--art .phero__top {
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.phero--art .phero__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  /* start, not center. The diagram column is a square and therefore tall;
+     centring the copy against it opened a 130px hole between the headline and
+     its own lede, which read as a missing element rather than as space. */
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .phero--art .phero__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The lede sits directly under a display headline here, so it gets its own
+   top margin rather than inheriting the one meant to follow a section head. */
+.phero__copy .lede {
+  margin-top: 0;
+}
+
+/* ============================================== HERO — MOBILE COMPOSITION */
+
+@media (max-width: 720px) {
+  /*
+   * On a phone the terrain silhouette occupies the same band as the supporting
+   * copy, and the desktop scrim — tuned for a composition where the copy sits
+   * in the left third — leaves the middle of the gradient at 6% opacity right
+   * where the text is. The mobile scrim is a different curve, not a stronger
+   * version of the same one: heavy through the copy band, clearing again at
+   * the top so the 3D still reads as a world rather than as a texture.
+   *
+   * One layer rather than the desktop two, and dropping the horizontal veil is
+   * the point: at this width the type spans the full column, so there is no
+   * right-hand third left to protect from it.
+   *
+   * Tinted with the accent for the same reason the desktop scrim is — an
+   * untinted white veil over a coloured sky desaturates it, which on mobile
+   * would undo the grade across most of the visible scene.
+   */
+  .hero__scrim {
+    /*
+     * Transparent for the first third, then it builds.
+     *
+     * It used to open at 52% and never fall below 26%, which meant a veil over
+     * the whole phone viewport including the band where the headline sits
+     * against open sky and needs nothing. That was the mobile half of the wash
+     * visible on arrival.
+     *
+     * Below about 40% the copy runs the full column width directly over the
+     * terrain, and there is no left-hand third to hide behind as there is on
+     * desktop — so protection there is not optional. It is applied there and
+     * only there. Measured with the canvas grade removed, the copy band sits at
+     * 9.33:1.
+     *
+     * The accent tint is gone with it. It existed to stop an untinted white
+     * veil desaturating a graded sky; there is no grade left to protect, and a
+     * tint is one more thing between the reader and the render.
+     */
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 34%,
+      color-mix(in srgb, var(--color-background) 60%, transparent) 46%,
+      color-mix(in srgb, var(--color-background) 86%, transparent) 66%,
+      color-mix(in srgb, var(--color-background) 92%, transparent) 82%,
+      var(--color-background) 100%
+    );
+  }
+
+  /* The horizontal veil is the desktop half and has to go, not just be
+     restyled: the rule above replaces the vertical layer only, so left alone
+     the ::before would keep veiling a left-hand type column that no longer
+     exists at this width — on top of a mobile curve already tuned to carry the
+     legibility on its own. */
+  .hero__scrim::before {
+    display: none;
+  }
+
+  /*
+   * The five category coordinates are removed on mobile.
+   *
+   * They exist to bridge the site taxonomy to the colour system, which is a
+   * desktop-scale idea: at 420px they wrap to two lines of 11px all-caps mono
+   * and become the last thing on the screen before the fold. That is two lines
+   * of decoration standing between the visitor and the page.
+   *
+   * The scroll cue stays, because it is doing a job.
+   */
+  .hero__coords {
+    display: none;
+  }
+
+  .hero__foot {
+    justify-content: flex-start;
+    margin-top: max(1.75rem, calc(40 * var(--u)));
+  }
+
+  /* The label row stacks on mobile; the chip and the strapline were sharing a
+     baseline they no longer fit on. */
+  .hero__label {
+    gap: 0.75rem;
+  }
+
+  .hero__label .meta {
+    letter-spacing: 0.16em;
+  }
+}
+
+/* The coordinate dot had a fixed 8u right margin, which at mobile unit scale
+   collapsed to about 4px and jammed the dot against the number. */
+.hero__coords span::before {
+  margin-right: max(0.4rem, calc(8 * var(--u)));
+}
+
+/* ============================================================ ENQUIRY === */
+
+.enquiry {
+  display: grid;
+  grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .enquiry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.enquiry .form {
+  max-width: none;
+  margin-top: 0;
+}
+
+.enquiry__aside {
+  position: sticky;
+  top: calc(var(--bar) + var(--s-6));
+}
+
+@media (max-width: 1000px) {
+  .enquiry__aside {
+    position: static;
+  }
+}
+
+.enquiry__panel {
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+}
+
+.enquiry__steps {
+  list-style: none;
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-6);
+}
+
+.enquiry__steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: baseline;
+}
+
+.enquiry__steps strong {
+  display: block;
+  font: 600 var(--t-body) / 1.3 var(--display);
+  letter-spacing: var(--tr-title);
+  color: var(--color-text);
+}
+
+.enquiry__steps strong + span {
+  display: block;
+  margin-top: 0.35rem;
+  font: 400 var(--t-sm) / 1.5 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.enquiry__n {
+  font: 500 var(--t-meta) / 1 var(--machine);
+  letter-spacing: 0.15em;
+  color: var(--color-primary-text);
+}
+
+/* =============================================== SELECTION CONTROLS ===== */
+
+/*
+ * The intent chips were full pills carrying 11px mono. A pill is the right
+ * shape for a control you press once; these are checkboxes you toggle several
+ * of, and at 237px wide a full pill radius reads as a stretched button.
+ * Squared to the control radius and moved onto the interface face.
+ */
+.opt {
+  border-radius: var(--r-md);
+}
+
+.opt__name {
+  font-family: var(--ui);
+  font-size: var(--t-sm);
+  font-weight: 550;
+  letter-spacing: 0.05em;
+}
+
+/* =========================================================== MEGA MENU === */
+
+/* Five columns, one per service group. The grid was authored for four. */
+.mega__grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1180px) {
+  .mega__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mega__foot {
+  align-items: flex-end;
+}
+
+.mega__also {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.mega__also .meta {
+  margin-bottom: 0.4rem;
+}
+
+/* Menu links are places to go, so they take the interface face at reading
+   size rather than the small mono register used for labels. */
+.mega__item {
+  font-family: var(--ui);
+  font-size: var(--t-body);
+  font-weight: 450;
+  letter-spacing: var(--tr-body);
+  text-transform: none;
+}
+
+/* ================================================ CAPABILITY MAP ITEMS === */
+
+/*
+ * The service notes in the capability map were --t-micro at --color-text-subtle
+ * — 11px at the lowest contrast step in the system. On the dark palette that
+ * pairing lands well under a comfortable reading contrast, and it is the only
+ * description a visitor gets for sixteen of the twenty-four services.
+ */
+.capitem__n {
+  font-size: var(--t-body);
+  font-weight: 550;
+}
+
+.capitem__s {
+  font-family: var(--ui);
+  font-size: var(--t-sm);
+  line-height: 1.42;
+  color: color-mix(in srgb, var(--color-text) 52%, var(--color-text-muted));
+}
+
+[data-theme="dark"] .capitem__s {
+  color: color-mix(in srgb, var(--color-text) 72%, var(--color-text-muted));
+}
+
+/* =========================================== EXPLORER ROW TYPOGRAPHY ==== */
+
+.exrow__note {
+  font-family: var(--ui);
+  font-size: var(--t-sm);
+  color: color-mix(in srgb, var(--color-text) 52%, var(--color-text-muted));
+}
+
+[data-theme="dark"] .exrow__note {
+  color: color-mix(in srgb, var(--color-text) 72%, var(--color-text-muted));
+}
+
+/* ===================================================== LIST ROWS ======== */
+
+.list__title {
+  font-family: var(--display);
+  font-size: clamp(1.1875rem, 1.06rem + 0.55vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: var(--tr-title);
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.list__note {
+  font-family: var(--ui);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-text) 52%, var(--color-text-muted));
+}
+
+[data-theme="dark"] .list__note {
+  color: color-mix(in srgb, var(--color-text) 72%, var(--color-text-muted));
+}
+
+/* ============================================================ HONEYPOT === */
+
+/*
+ * Hidden from sight without being hidden from the DOM.
+ *
+ * `display: none` would be simpler and is exactly what the more capable bots
+ * check for. Positioning it off-canvas keeps it in the layout tree where a
+ * naive form-filler will still find and complete it, while `aria-hidden` and
+ * `tabIndex={-1}` on the input keep it away from every real user, including
+ * screen-reader and keyboard users.
+ */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ===================================================== ROUTE LOADING ===== */
+
+/*
+ * The lazy-route skeleton.
+ *
+ * Invisible for the first 300ms and then faded in. On a fast connection the
+ * chunk arrives before the animation starts and the visitor sees nothing at
+ * all, which is correct — a flash of skeleton is worse than no skeleton. On a
+ * slow connection they get feedback instead of a blank screen that reads as a
+ * broken link.
+ *
+ * The reserved height matches the minimum a page body occupies, so the footer
+ * does not jump up and back down as the route resolves.
+ */
+/*
+ * THE ROUTE SKELETON, AND WHY ITS HEIGHT IS A FULL VIEWPORT.
+ *
+ * Every route is lazy(), so a cold load paints the shell — nav, skeleton,
+ * footer — and then swaps in a page several thousand pixels tall. The footer
+ * moves down by the difference, and if it was inside the viewport when it
+ * moved, that is a layout shift against the site's Core Web Vitals.
+ *
+ * At 70svh it was: measured on /faq at a 823px viewport, the footer sat at
+ * y=672 during loading and dropped to its real position at 450ms, for a CLS of
+ * 0.18 — a fail, on every route, because every route is split this way.
+ *
+ * The fix is not a taller skeleton in the sense of guessing the page's height,
+ * which is impossible. CLS only counts elements that are IN the viewport when
+ * they move, so the skeleton only has to be tall enough to push the footer past
+ * the fold. A full viewport does that on any screen, by construction.
+ *
+ * It costs nothing visually: the skeleton is opacity 0 for its first 300ms and
+ * only fades in on a slow load, but an invisible box still reserves its space,
+ * which is the whole job.
+ */
+.routeload {
+  min-height: 100svh;
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+  padding-block: clamp(4.5rem, 8vw, 9rem);
+  padding-inline: var(--gutter);
+  max-width: var(--shell);
+  margin-inline: auto;
+  opacity: 0;
+  animation: routeload-in 400ms var(--ease-out) 300ms forwards;
+}
+
+@keyframes routeload-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.routeload__bar,
+.routeload__block {
+  border-radius: var(--r-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-background-alt) 0%,
+    color-mix(in srgb, var(--color-primary) 7%, var(--color-background-alt)) 50%,
+    var(--color-background-alt) 100%
+  );
+  background-size: 200% 100%;
+  animation: routeload-sweep 1.6s linear infinite;
+}
+
+.routeload__bar {
+  width: min(9rem, 40%);
+  height: 0.75rem;
+}
+
+.routeload__block {
+  height: clamp(3rem, 6vw, 5rem);
+  width: min(46rem, 100%);
+}
+
+.routeload__block--short {
+  width: min(30rem, 70%);
+  height: clamp(2rem, 4vw, 3rem);
+}
+
+@keyframes routeload-sweep {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routeload {
+    opacity: 1;
+    animation: none;
+  }
+
+  .routeload__bar,
+  .routeload__block {
+    animation: none;
+  }
+}
+
+/* ======================================================== ERROR PAGE ===== */
+
+.errpage {
+  min-height: 62svh;
+  display: grid;
+  align-content: center;
+}
+
+.errpage__note {
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+  max-width: 46ch;
+  font-size: var(--t-sm);
+  color: var(--color-text-muted);
+}
+
+/* ================================================ NAV AT THE NARROW END === */
+
+/*
+ * THE WORDMARK DESCRIPTOR IS DROPPED BELOW 420px.
+ *
+ * Measured at a 320px viewport: the mark rendered 247px wide, the right-hand
+ * cluster 88px, and the bar's own padding another 36px — 371px of content in a
+ * 320px window. Every page scrolled sideways, which is the one thing a layout
+ * must never do.
+ *
+ * "SOFTWARE SOLUTIONS" is the part that does not survive: it is a descriptor,
+ * the wordmark beside it is the identity, and at this width there is room for
+ * one of them. Dropping it takes the mark to roughly 95px and the bar to about
+ * 220px, which clears 320px with room left.
+ *
+ * The accessible name is unaffected and still passes WCAG 2.5.3: it reads
+ * "QuantumAI Software Solutions, home", which still CONTAINS the visible text
+ * once that is just "QuantumAI".
+ */
+@media (max-width: 420px) {
+  .mark__sub {
+    display: none;
+  }
+}

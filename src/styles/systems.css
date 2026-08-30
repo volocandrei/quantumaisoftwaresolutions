@@ -1,0 +1,3564 @@
+/* ===========================================================================
+   SYSTEMS — the second wave of components.
+
+   Page heroes and their artwork, the agent constellation, the workflow
+   diagram, the architecture stack map, the FAQ accordion, engagement phases
+   and the closing block.
+
+   Everything here obeys the established language rather than extending it:
+   white surfaces, category colour through `data-accent`, chromatic reserved
+   for actions, `--u`-free (these are content components, not the composition
+   lock), two-part shadows, and every animation dropped under reduced motion at
+   the foot of the file.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- PAGE HERO */
+
+.phero {
+  position: relative;
+}
+
+.phero--art {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.phero__copy {
+  min-width: 0;
+}
+
+/*
+ * A measure for the no-art layout.
+ *
+ * With art, the second grid column bounds this one. Without it .phero__copy is
+ * a plain block and inherits the full 1216px shell — which the lede survives,
+ * because it carries its own 46ch, and the readout does not: it is
+ * `justify-content: space-between` with no max-width, so its three items drift
+ * into opposite corners of the page and stop reading as one strip.
+ *
+ * Bounding the column fixes both children without special-casing either. Wider
+ * than the lede's measure, because a data strip can breathe more than a
+ * paragraph can, and well short of the shell, so it still reads as a column.
+ */
+.phero:not(.phero--art) .phero__copy {
+  max-width: min(100%, 56rem);
+}
+
+.phero__art {
+  min-width: 0;
+  justify-self: center;
+  width: 100%;
+  max-width: 30rem;
+}
+
+@media (max-width: 900px) {
+  .phero--art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Art below the copy on narrow screens, and smaller — it is supporting
+     material, and giving it equal weight on a phone would push the actual
+     proposition below the fold. */
+  .phero__art {
+    max-width: 20rem;
+    justify-self: start;
+    margin-top: var(--s-2);
+  }
+}
+
+/* --------------------------------------------------------------- HERO ART */
+
+.artwrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+
+/* A soft chromatic wash behind the diagram. Low opacity and heavily blurred:
+   it should read as light in the room rather than as a gradient. */
+.artwrap__glow {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: var(--chroma-ring);
+  filter: blur(58px);
+  opacity: 0.2;
+  animation: chroma-spin calc(var(--chroma-cycle) * 2.4) linear infinite;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .artwrap__glow {
+  opacity: 0.3;
+}
+
+.art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.art__spin {
+  transform-origin: 100px 100px;
+  animation: art-spin 40s linear infinite;
+}
+
+.art__dash {
+  animation: art-march 2.4s linear infinite;
+}
+
+.art__pulse {
+  animation: art-pulse 3.6s var(--ease-in-out) infinite;
+  transform-origin: center;
+}
+
+.art__travel {
+  offset-distance: 0%;
+  animation: art-travel 5.5s var(--ease-in-out) infinite;
+}
+
+.art__band {
+  transform-origin: 100px 100px;
+  animation: art-breathe 6s var(--ease-in-out) infinite;
+}
+
+.art__draw {
+  animation: art-fade 5s var(--ease-in-out) infinite;
+}
+
+.art__lift {
+  animation: art-hover 7s var(--ease-in-out) infinite;
+}
+
+.art__trace {
+  stroke-dashoffset: 200;
+  animation: art-draw 3.2s var(--ease-out) forwards;
+}
+
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes art-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes art-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes art-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes art-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes art-fade {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes art-hover {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(2px, -3px);
+  }
+}
+@keyframes art-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- PHASES */
+
+.phases {
+  list-style: none;
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(0.75rem, 1.4vw, 1.125rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  counter-reset: none;
+}
+
+.phase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: clamp(1.5rem, 2.4vw, 1.875rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.phase:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-line));
+}
+
+.phase__n {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  color: var(--color-primary-text);
+}
+
+.phase__name {
+  font: 500 var(--t-md) / 1.12 var(--display);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.phase__body {
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.phase__out {
+  margin-top: auto;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font: 400 var(--t-sm) / 1.4 var(--ui);
+  color: var(--color-text);
+}
+
+.phase__out-k {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+/* ----------------------------------------------------------------- FAQ */
+
+.faq {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: 0.625rem;
+}
+
+.faq__item {
+  /* One horizontal rhythm for the whole item, so the answer can be indented to
+     start exactly under the question text rather than under its index. */
+  --faq-pad: clamp(1.25rem, 2.4vw, 1.875rem);
+  --faq-indent: calc(var(--faq-pad) + 1.6rem + var(--s-4));
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition:
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.faq__item[data-open="true"] {
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-line));
+}
+
+/* An open item keeps its accent bar fully drawn rather than waiting for a
+   hover it may never receive — the bar is state here, not decoration. */
+.faq__item[data-open="true"]::before {
+  transform: scaleX(1);
+}
+
+.faq__h {
+  margin: 0;
+  font: inherit;
+}
+
+.faq__q {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: clamp(1.125rem, 2vw, 1.5rem) var(--faq-pad);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+  transition: background var(--d-fast) var(--ease-out);
+}
+
+.faq__q:hover {
+  background: var(--color-background-alt);
+}
+
+.faq__idx {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  color: var(--color-primary-text);
+}
+
+.faq__text {
+  font: 500 var(--t-body) / 1.35 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* The sign is two bars; the vertical one rotates away on open, so plus becomes
+   minus with a rotation rather than a swap. */
+.faq__sign {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.faq__sign span {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--color-text-subtle);
+  transition:
+    transform var(--d-base) var(--ease-spring),
+    background var(--d-base) var(--ease-out);
+}
+
+.faq__sign span:last-child {
+  transform: rotate(90deg);
+}
+
+.faq__item[data-open="true"] .faq__sign span {
+  background: var(--color-primary);
+}
+
+.faq__item[data-open="true"] .faq__sign span:last-child {
+  transform: rotate(0deg);
+}
+
+/* Height transition without measuring the DOM: 0fr → 1fr on a grid row. The
+   inner element MUST carry min-height: 0 and overflow: hidden or the row will
+   refuse to collapse below its content. */
+.faq__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--d-slow) var(--ease-out);
+}
+
+.faq__item[data-open="true"] .faq__body {
+  grid-template-rows: 1fr;
+}
+
+.faq__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Answers align under the question text, not under its index, and run to a
+   readable measure rather than the full width of the card. Left as a stranded
+   narrow column against a 1200px card, the answer read as a layout mistake. */
+.faq__inner > * {
+  margin: 0;
+  padding: 0 var(--faq-pad) 0 var(--faq-indent);
+  font: 400 var(--t-sm) / 1.62 var(--ui);
+  color: var(--color-text-muted);
+  max-width: 78ch;
+}
+
+.faq__inner > *:first-child {
+  padding-top: 0.25rem;
+}
+
+.faq__inner > * + * {
+  margin-top: var(--s-4);
+}
+
+.faq__inner > *:last-child {
+  padding-bottom: var(--faq-pad);
+}
+
+/* -------------------------------------------------- AGENT CONSTELLATION */
+
+.agrid {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: clamp(0.75rem, 1.4vw, 1.125rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.acard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: clamp(1.375rem, 2.2vw, 1.75rem);
+  text-align: left;
+  cursor: pointer;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.acard:hover,
+.acard:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-line));
+}
+
+.acard[data-open="true"] {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-3), var(--shadow-primary);
+}
+
+.acard[data-open="true"]::before {
+  transform: scaleX(1);
+}
+
+.acard__idx {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  color: var(--color-primary-text);
+}
+
+.acard__name {
+  font: 500 var(--t-md) / 1.1 var(--display);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.acard__role {
+  font: 400 var(--t-micro) / 1.3 var(--machine);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.acard__short {
+  margin-top: 0.35rem;
+  font: 400 var(--t-sm) / 1.5 var(--ui);
+  color: var(--color-text-muted);
+}
+
+/* The peek. Collapsed to zero rows until hover or focus, so the card face
+   stays quiet and the extra information is genuinely a reveal. */
+.acard__peek {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--d-slow) var(--ease-out);
+}
+
+.acard:hover .acard__peek,
+.acard:focus-visible .acard__peek,
+.acard[data-open="true"] .acard__peek {
+  grid-template-rows: 1fr;
+}
+
+/* The single collapsing child. Both labels live inside it — see the note in
+   AgentConstellation.tsx about why a second grid child breaks the collapse. */
+.acard__peek-i {
+  min-height: 0;
+  overflow: hidden;
+  display: block;
+}
+
+.acard__peek-k,
+.acard__peek-v {
+  display: block;
+}
+
+.acard__peek-k {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--color-line);
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.acard__peek-v {
+  margin-top: 0.35rem;
+  font: 400 var(--t-micro) / 1.5 var(--machine);
+  color: var(--color-primary-text);
+}
+
+/* ------------------------------------------------------------- ANATOMY */
+
+.anat {
+  position: relative;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+  animation: anat-in var(--d-slow) var(--ease-out) both;
+}
+
+@keyframes anat-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anat__head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--color-line);
+}
+
+@media (max-width: 780px) {
+  .anat__head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+}
+
+.anat__title {
+  margin: var(--s-2) 0 0;
+  font: 500 var(--t-lg) / 1.05 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.anat__body {
+  margin: 0;
+  font: 400 var(--t-sm) / 1.62 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.anat__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  padding: var(--s-6) 0;
+}
+
+.anat__col {
+  min-width: 0;
+}
+
+.anat__list {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.anat__list li {
+  position: relative;
+  padding-left: 0.875rem;
+  font: 400 var(--t-sm) / 1.45 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.anat__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--color-primary);
+  opacity: 0.65;
+}
+
+.anat__run {
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--color-line);
+}
+
+/* The run reads as a path: a hairline connects the steps, and each marker
+   sits on it. Numbering is legitimate here — the steps are ordered and the
+   order carries meaning. */
+.runline {
+  list-style: none;
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.runline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  padding: 0.625rem 0 0.625rem 0;
+}
+
+.runline__step::before {
+  content: "";
+  position: absolute;
+  left: 0.72rem;
+  top: 1.5rem;
+  bottom: -0.4rem;
+  width: 1px;
+  background: var(--color-line-strong);
+}
+
+.runline__step:last-child::before {
+  display: none;
+}
+
+.runline__n {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  font: 600 9px/1 var(--machine);
+  letter-spacing: 0.04em;
+  color: var(--color-primary-text);
+}
+
+.runline__t {
+  font: 400 var(--t-sm) / 1.5 var(--ui);
+  color: var(--color-text-muted);
+  padding-top: 0.15rem;
+}
+
+.anat__stop {
+  margin: var(--s-6) 0 0;
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--color-background-alt);
+  border-left: 3px solid var(--color-primary);
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text);
+}
+
+.anat__stop .meta {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+/* ------------------------------------------------------ WORKFLOW DIAGRAM */
+
+.flowbox {
+  margin-top: var(--s-8);
+}
+
+.ftabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: var(--s-6);
+}
+
+.ftab {
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 500 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
+}
+
+.ftab:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-line));
+  color: var(--color-text);
+}
+
+.ftab[data-active="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.flowbox__ba {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.125rem);
+  margin-bottom: var(--s-8);
+}
+
+.ba {
+  padding: clamp(1.25rem, 2.2vw, 1.625rem);
+  border-radius: var(--r-lg);
+  background: var(--color-background-alt);
+  border: 1px solid var(--color-line);
+}
+
+.ba--after {
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-line));
+  box-shadow: var(--shadow-2);
+}
+
+.ba__t {
+  margin: var(--s-3) 0 0;
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.ba--after .ba__t {
+  color: var(--color-text);
+}
+
+/* The rail. A track behind, stages on top, a pulse travelling the track. */
+.rail-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: var(--s-6) 0 var(--s-4);
+  border-radius: var(--r-md);
+}
+
+.rail-flow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 6px;
+}
+
+/* The track has to pass through the centre of the first and last marker, not
+   through an eyeballed percentage. Markers are 24px wide and sit at the start
+   of their grid column, so the first centre is at 12px and the last is one
+   column-width in from the right edge — hence the column arithmetic below.
+   Guessing 6% left the line visibly detached from both ends. */
+.rail-flow__track {
+  position: absolute;
+  left: 12px;
+  right: calc(
+    (100% - (var(--stage-count) - 1) * 0.5rem) / var(--stage-count) - 12px
+  );
+  top: calc(var(--s-6) + 11px);
+  height: 2px;
+  background: var(--color-line-strong);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.rail-flow__lit {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--lit, 0%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    color-mix(in srgb, var(--color-primary) 40%, transparent)
+  );
+  transition: width var(--d-slow) var(--ease-out);
+}
+
+/* A short chromatic segment running the length of the track on a loop. This is
+   the one place the spectrum appears outside an action, and it earns it: the
+   flow IS a signal path, and the pulse is the signal. */
+.rail-flow__pulse {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-2),
+    var(--c-5),
+    var(--c-7),
+    transparent
+  );
+  animation: rail-run 6s var(--ease-in-out) infinite;
+}
+
+@keyframes rail-run {
+  0% {
+    left: -14%;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.fstage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text-subtle);
+  transition: color var(--d-base) var(--ease-out);
+}
+
+.fstage__mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-line-strong);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform var(--d-base) var(--ease-spring),
+    border-color var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+/* Each stage kind is drawn differently, so the shape of a flow is readable
+   before any label is. A branch is a diamond, a judgement is a circle, an
+   effect is a heavier square, a destination is filled. */
+.fstage[data-kind="decision"] .fstage__mark {
+  border-radius: 4px;
+  transform: rotate(45deg) scale(0.86);
+}
+.fstage[data-kind="ai"] .fstage__mark {
+  border-radius: 50%;
+}
+.fstage[data-kind="action"] .fstage__mark {
+  border-width: 3px;
+}
+.fstage[data-kind="system"] .fstage__mark {
+  background: var(--color-line-strong);
+}
+
+.fstage[data-reached="true"] .fstage__mark {
+  border-color: var(--color-primary);
+}
+
+.fstage[data-kind="system"][data-reached="true"] .fstage__mark {
+  background: var(--color-primary);
+}
+
+.fstage[data-active="true"] {
+  color: var(--color-text);
+}
+
+.fstage[data-active="true"] .fstage__mark {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-2), var(--shadow-primary);
+  transform: scale(1.18);
+}
+
+.fstage[data-kind="decision"][data-active="true"] .fstage__mark {
+  transform: rotate(45deg) scale(1);
+}
+
+.fstage__kind {
+  font: 600 9px/1 var(--machine);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin-top: 0.35rem;
+}
+
+.fstage[data-active="true"] .fstage__kind {
+  color: var(--color-primary-text);
+}
+
+.fstage__name {
+  font: 500 var(--t-sm) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.fdetail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: var(--s-6);
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+}
+
+.fdetail__title {
+  margin: var(--s-2) 0 0;
+  font: 500 var(--t-md) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.fdetail__body {
+  margin: var(--s-3) 0 0;
+  font: 400 var(--t-sm) / 1.6 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.fdetail__risk {
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--color-background-alt);
+  border-left: 3px solid var(--color-primary);
+}
+
+.fdetail__risk p:last-child {
+  margin: 0.35rem 0 0;
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text);
+}
+
+@media (max-width: 820px) {
+  .fdetail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The rail rotates rather than stacking: a workflow is a path, and a column
+     of unconnected boxes would lose that entirely. */
+  .rail-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    padding-left: var(--s-6);
+  }
+
+  /* Rotated: the stages are pulled back by the rail padding (see .fstage
+     below), so a marker centre sits 12px from the rail box edge — not from the
+     padded content edge. */
+  .rail-flow__track {
+    left: 11px;
+    right: auto;
+    top: calc(var(--s-6) + 12px);
+    bottom: calc(var(--s-4) + 12px);
+    width: 2px;
+    height: auto;
+  }
+
+  .rail-flow__lit {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: var(--lit, 0%);
+    background: linear-gradient(
+      180deg,
+      var(--color-primary),
+      color-mix(in srgb, var(--color-primary) 40%, transparent)
+    );
+    transition: height var(--d-slow) var(--ease-out);
+  }
+
+  .rail-flow__pulse {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: 14%;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--c-2),
+      var(--c-5),
+      var(--c-7),
+      transparent
+    );
+    animation-name: rail-run-v;
+  }
+
+  @keyframes rail-run-v {
+    0% {
+      top: -14%;
+      opacity: 0;
+    }
+    10%,
+    90% {
+      opacity: 0.9;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  .fstage {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-4);
+    margin-left: calc(var(--s-6) * -1);
+  }
+
+  .fstage__kind {
+    margin-top: 0;
+    min-width: 5.5rem;
+  }
+}
+
+/* ------------------------------------------------------------ STACK MAP */
+
+.stackmap {
+  margin-top: var(--s-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 2.6vw, 2rem);
+  align-items: start;
+}
+
+@media (max-width: 940px) {
+  .stackmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stackmap__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.tiers {
+  display: grid;
+  gap: 3px;
+  border-radius: var(--r-lg);
+}
+
+.tiers:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 6px;
+}
+
+/* Tiers indent progressively, which is what makes it read as a stack seen
+   slightly from above rather than a list. The indent is driven by --depth so
+   the geometry stays in CSS and the component stays about behaviour. */
+.tier {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "n name"
+    ". role"
+    ". flow";
+  gap: 0.15rem var(--s-4);
+  padding: 0.75rem clamp(0.875rem, 1.8vw, 1.25rem);
+  margin-left: calc(var(--depth) * 3px);
+  margin-right: calc(var(--depth) * 3px);
+  text-align: left;
+  cursor: pointer;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.tier:hover {
+  transform: translateX(4px);
+}
+
+.tier[data-active="true"] {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-2), var(--shadow-primary);
+  transform: translateX(6px);
+}
+
+.tier__n {
+  grid-area: n;
+  font: 600 var(--t-micro) / 1.6 var(--machine);
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+}
+
+.tier[data-active="true"] .tier__n {
+  color: var(--color-primary-text);
+}
+
+.tier__name {
+  grid-area: name;
+  font: 500 var(--t-body) / 1.3 var(--display);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.tier__role {
+  grid-area: role;
+  font: 400 var(--t-micro) / 1.4 var(--ui);
+  color: var(--color-text-subtle);
+}
+
+/* What travels down into the next tier. Revealed on the active tier only —
+   showing nine of these at once would be noise. */
+.tier__flow {
+  grid-area: flow;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--d-base) var(--ease-out);
+}
+
+.tier[data-active="true"] .tier__flow {
+  grid-template-rows: 1fr;
+}
+
+.tier__down {
+  min-height: 0;
+  overflow: hidden;
+  display: block;
+  padding-top: 0.3rem;
+  font: 400 9px/1.5 var(--machine);
+  letter-spacing: 0.06em;
+  color: var(--color-primary-text);
+}
+
+.rails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: clamp(0.5rem, 1.4vw, 1rem);
+  border-left: 1px dashed var(--color-line-strong);
+}
+
+/* The rails need their label at every width — four coloured buttons with no
+   caption read as a legend for something the reader has to guess at. */
+.rails__label {
+  margin: 0 0 0.35rem;
+  font: 600 9px/1.4 var(--machine);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  max-width: 8rem;
+}
+
+.railbtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font: 500 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    border-color var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out),
+    transform var(--d-base) var(--ease-out);
+}
+
+.railbtn__bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--rail-c);
+  opacity: 0.8;
+}
+
+.railbtn:hover,
+.railbtn[data-active="true"] {
+  color: var(--color-text);
+  border-color: var(--rail-c);
+  transform: translateY(-1px);
+}
+
+.stackmap__pane {
+  position: sticky;
+  top: calc(var(--bar) + var(--s-6));
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+}
+
+@media (max-width: 940px) {
+  .stackmap__pane {
+    position: static;
+  }
+}
+
+.tierflow {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.tierflow p {
+  margin: 0;
+  font: 400 var(--t-sm) / 1.45 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.tierflow .meta {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.tierfail {
+  margin: var(--s-5) 0 0;
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--color-background-alt);
+  border-left: 3px solid var(--color-primary);
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text);
+}
+
+.tierfail .meta {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+/* ------------------------------------------------------- CAPABILITY MAP */
+
+/* The services index drawn as a system rather than a grid: five stages in
+   sequence, each opening onto the services that sit inside it. */
+.capmap {
+  margin-top: var(--s-8);
+  display: grid;
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+}
+
+.caprow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  padding: clamp(1.5rem, 2.6vw, 2rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition:
+    box-shadow var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.caprow:hover {
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-line));
+}
+
+@media (max-width: 860px) {
+  .caprow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+}
+
+.caprow__head {
+  min-width: 0;
+}
+
+.caprow__n {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  color: var(--color-primary-text);
+}
+
+.caprow__name {
+  margin: var(--s-3) 0 0;
+  font: 500 var(--t-md) / 1.06 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.caprow__blurb {
+  margin: var(--s-3) 0 0;
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.caprow__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.4rem;
+  align-content: start;
+}
+
+.capitem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.875rem;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: var(--color-background-alt);
+  transition:
+    background var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
+}
+
+.capitem:hover {
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-line));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.capitem__n {
+  font: 500 var(--t-sm) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.capitem__s {
+  font: 400 var(--t-micro) / 1.4 var(--ui);
+  color: var(--color-text-subtle);
+}
+
+.capitem[data-flagship="true"] .capitem__n {
+  color: var(--color-primary-text);
+}
+
+/* The connector between stages. A hairline with a chevron, drawn between rows
+   rather than inside them, so the sequence is a property of the map. */
+.capjoin {
+  display: grid;
+  place-items: center;
+  height: 1.25rem;
+  color: var(--color-line-strong);
+}
+
+.capjoin svg {
+  display: block;
+}
+
+/* ---------------------------------------------------------- CLOSING BLOCK */
+
+.close {
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.close__panel {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.25rem, 5vw, 4.5rem);
+  border-radius: var(--r-2xl);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-3);
+}
+
+/* The ambient light sits at z-index 0; everything authored must clear it. */
+.close__panel > *:not(.chroma-ambient) {
+  position: relative;
+  z-index: 1;
+}
+
+.close__lede {
+  max-width: 46ch;
+}
+
+.close__note {
+  margin: var(--s-6) 0 0;
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+  max-width: 58ch;
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text-subtle);
+}
+
+/*
+ * Dark mode has two grounds, and --color-text-subtle is only tuned against one
+ * of them. See the note on --d-mute-2 in tokens.css: it was widened to 5.25:1
+ * against --d-void, which is the footer and the dark bands. The closing panel
+ * is --color-surface-elevated — --d-slate, several steps lighter — and the same
+ * token lands at 4.42:1 there, an outright AA failure that Lighthouse only
+ * surfaces when the audit happens to run with the dark theme active.
+ *
+ * Scoped rather than fixed at the token, because raising --d-mute-2 globally
+ * would repaint every .meta and .micro in every dark band on the site to
+ * correct one panel.
+ */
+[data-theme="dark"] .close__note {
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------- WHO / NOT FOR */
+
+.who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.125rem);
+  margin-top: var(--s-8);
+}
+
+.who__item {
+  position: relative;
+  padding: clamp(1.25rem, 2.2vw, 1.625rem);
+  padding-left: clamp(1.75rem, 2.8vw, 2.125rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  font: 400 var(--t-sm) / 1.5 var(--ui);
+  color: var(--color-text-muted);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+
+.who__item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-3);
+}
+
+/* A short vertical tick rather than a bullet — it reads as a marker on a list
+   of situations rather than as a feature list, which is the distinction the
+   copy is making.
+
+   Drawn on ::before, not ::after: these cards carry data-tilt, and the
+   specular highlight in spatial.css owns ::after at the same specificity but
+   later in the cascade. The tick simply disappeared. */
+.who__item::before {
+  content: "";
+  position: absolute;
+  left: clamp(0.875rem, 1.4vw, 1.125rem);
+  top: clamp(1.4rem, 2.4vw, 1.8rem);
+  width: 2px;
+  height: 1.1em;
+  border-radius: 1px;
+  background: var(--color-primary);
+  opacity: 0.75;
+}
+
+.notfor {
+  margin-top: clamp(0.75rem, 1.4vw, 1.125rem);
+  padding: clamp(1.25rem, 2.2vw, 1.625rem);
+  border-radius: var(--r-lg);
+  background: var(--color-background-alt);
+  border: 1px dashed var(--color-line-strong);
+  font: 400 var(--t-sm) / 1.55 var(--ui);
+  color: var(--color-text-muted);
+}
+
+.notfor strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+/* ------------------------------------------------------------- BUILD LIST */
+
+.builds {
+  list-style: none;
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.builds li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: baseline;
+  padding: clamp(0.875rem, 1.6vw, 1.125rem) 0;
+  border-bottom: 1px solid var(--color-line);
+  font: 400 var(--t-body) / 1.4 var(--ui);
+  color: var(--color-text);
+  transition: padding-left var(--d-base) var(--ease-out);
+}
+
+.builds li:hover {
+  padding-left: 0.5rem;
+}
+
+.builds li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 0;
+  background: var(--color-primary);
+  transition: width var(--d-slow) var(--ease-out);
+}
+
+.builds li:hover::before {
+  width: 100%;
+}
+
+.builds__n {
+  font: 600 var(--t-micro) / 1 var(--machine);
+  letter-spacing: 0.12em;
+  color: var(--color-text-subtle);
+}
+
+.builds li:hover .builds__n {
+  color: var(--color-primary-text);
+}
+
+/* ============================== REDUCED MOTION ============================
+   Everything above degrades to its resting state. Nothing in this file
+   conveys information that is only available through movement, so removing
+   all of it costs nothing but the atmosphere. */
+
+@media (prefers-reduced-motion: reduce) {
+  .art__spin,
+  .art__dash,
+  .art__pulse,
+  .art__travel,
+  .art__band,
+  .art__draw,
+  .art__lift,
+  .art__trace,
+  .artwrap__glow,
+  .rail-flow__pulse,
+  .anat {
+    animation: none !important;
+  }
+
+  .art__trace {
+    stroke-dashoffset: 0;
+  }
+
+  .art__travel {
+    opacity: 0;
+  }
+
+  .faq__body,
+  .acard__peek,
+  .tier__flow {
+    transition: none;
+  }
+
+  .phase:hover,
+  .acard:hover,
+  .who__item:hover,
+  .capitem:hover,
+  .tier:hover,
+  .ftab:hover {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------- MEGA MENU — ALSO COLUMN */
+
+/* Process, AI Architecture and Questions. They sit in the menu footer rather
+   than the four-column grid because they are not services — mixing them into
+   the grid would state that they are. */
+.mega__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 11rem;
+}
+
+.mega__aside .meta {
+  margin-bottom: 0.35rem;
+}
+
+/* =================================================== CHROMATIC SELECTION ===
+   Selected options in the enquiry form and the project configurator.
+
+   The ring is drawn with a mask rather than the border-box/padding-box
+   technique used on buttons, and the reason is specific: a selected option
+   carries `transform: translateY(-2px)`, which creates a stacking context, and
+   inside one the element paints its own background BEFORE its negative-z
+   children. A ::after at z-index -1 would therefore cover the surface instead
+   of sitting behind it — the exact bug the buttons were rebuilt to avoid.
+
+   Masking a padded pseudo-element down to its own edge has no such problem: it
+   paints above the background, occupies only the border region, and needs no
+   z-index at all. */
+
+.opt,
+.config__q .opt {
+  position: relative;
+}
+
+.opt[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: calc(var(--r-md) + 2px);
+  padding: 2px;
+  background: var(--chroma-ring);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: chroma-spin var(--chroma-cycle) linear infinite;
+  pointer-events: none;
+}
+
+/* A single settling bounce on selection — the tactile confirmation the brief
+   asks for. It runs once rather than looping, so a screen of selected options
+   is still. */
+.opt[aria-pressed="true"] {
+  animation: opt-settle 420ms var(--ease-spring) 1;
+}
+
+@keyframes opt-settle {
+  0% {
+    transform: translateY(-2px) scale(0.97);
+  }
+  55% {
+    transform: translateY(-4px) scale(1.02);
+  }
+  100% {
+    transform: translateY(-2px) scale(1);
+  }
+}
+
+/* ======================================================= PREMIUM DETAILS ===
+   Small things that only register in aggregate. */
+
+/* The static edge-highlight that used to live here has been replaced by the
+   real pointer-tracked specular in styles/spatial.css. Drawing both put two
+   highlights on the same edge, one of which never moved.
+
+   What remains is the positioning context those cards need for it. */
+.mesh__cell--hot,
+.phase,
+.acard,
+.faq__item,
+.capitem,
+.who__item,
+.ba,
+.caprow {
+  position: relative;
+}
+
+/* The index on a card advances slightly with the hover, so the eye is pulled
+   in the reading direction rather than just told the card is interactive. */
+.panel__index,
+.acard__idx,
+.phase__n,
+.caprow__n {
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.mesh__cell--hot:hover .panel__index,
+.acard:hover .acard__idx,
+.phase:hover .phase__n,
+.caprow:hover .caprow__n {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt[aria-pressed="true"],
+  .opt[aria-pressed="true"]::before {
+    animation: none;
+  }
+
+  .mesh__cell--hot:hover .panel__index,
+  .acard:hover .acard__idx,
+  .phase:hover .phase__n,
+  .caprow:hover .caprow__n {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------ CHIP ACCENT */
+
+/* A plain chip labels a category, so its dot should carry that category's
+   colour — a green dot on an orange-accented page reads as a stray, not as a
+   system. A `live` chip is a status rather than a label, and green means
+   operational there, so it keeps --color-success. */
+.chip__dot {
+  background: var(--color-primary);
+}
+
+.chip__dot--live {
+  background: var(--color-success);
+}
+
+/* The closing block's ambient light is dialled back from the footer's. The
+   footer sits at the end of the document with nothing competing; this panel
+   has a headline and two actions inside it, and at full strength the wash
+   started reading as the subject rather than the light. */
+.close__panel .chroma-ambient span {
+  opacity: 0.3;
+  filter: blur(120px);
+}
+
+[data-theme="dark"] .close__panel .chroma-ambient span {
+  opacity: 0.34;
+}
+
+/* ============================================================ STAGE BANDS ==
+   One band per stage on /process. Alternating sides, a giant ghosted stage
+   number behind the content, and three cards answering the same three
+   questions every time.
+
+   The repetition is deliberate: seven screens with identical structure is what
+   lets a reader compare stages rather than read seven separate pitches. The
+   alternation and the ghost number are what stop that structure reading as
+   seven identical screens. */
+
+.stageband {
+  position: relative;
+  overflow: hidden;
+}
+
+.stageband__ghost {
+  position: absolute;
+  top: 50%;
+  font: 700 clamp(14rem, 34vw, 30rem) / 0.72 var(--display);
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--color-primary) 11%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.stageband[data-side="left"] .stageband__ghost {
+  right: -3%;
+}
+
+.stageband[data-side="right"] .stageband__ghost {
+  left: -3%;
+}
+
+[data-theme="dark"] .stageband__ghost {
+  color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.stageband__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.stageband[data-side="right"] .stageband__head {
+  order: 2;
+}
+
+@media (max-width: 940px) {
+  .stageband__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+  }
+
+  .stageband[data-side="right"] .stageband__head {
+    order: 0;
+  }
+}
+
+.stageband__head .lede {
+  max-width: 34ch;
+}
+
+.stageband__grid {
+  display: grid;
+  gap: clamp(0.625rem, 1.2vw, 0.875rem);
+}
+
+.stagecard {
+  position: relative;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.stagecard__list {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.stagecard__list li {
+  position: relative;
+  padding-left: 0.95rem;
+  font: 400 var(--t-sm) / 1.45 var(--ui);
+  color: var(--color-text);
+}
+
+.stagecard__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--color-primary);
+}
+
+.stagecard__body {
+  margin: var(--s-3) 0 0;
+  font: 400 var(--t-sm) / 1.58 var(--ui);
+  color: var(--color-text-muted);
+}
+
+/* The failure card takes the warning hue rather than the page accent, because
+   it is the one card on the screen making a different kind of statement. */
+.stagecard--warn {
+  background: color-mix(in srgb, var(--c-6) 5%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--c-6) 26%, var(--color-line));
+}
+
+.stagecard--warn .meta--signal {
+  color: var(--c-6);
+}
+
+/* The exit card is the quietest of the three and the most important. */
+.stagecard--exit {
+  background: var(--color-background-alt);
+  border-style: dashed;
+  border-color: var(--color-line-strong);
+}
+
+.stagecard--exit .stagecard__body {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageband__ghost {
+    transition: none;
+  }
+}
+/* ================================================== THE CAPABILITY REVEAL ===
+
+   Five discipline tiles gather from a row at the foot of the screen and fly
+   into slots inside a sentence, which writes itself in around them.
+
+   THE RESTING STATE IS THE FINISHED STATE. Everything below describes the
+   composition as it should look when the animation has completed: sentence
+   readable, tiles seated. The driver in CapabilityReveal.tsx moves things away
+   from this and brings them back, which is why the section still reads
+   correctly with JavaScript disabled or reduced motion set — and why no rule
+   here starts anything at opacity 0.
+
+   =========================================================================== */
+
+/*
+ * The scroll the pinned stage consumes, plus one screen for the stage itself.
+ *
+ * Declared here rather than passed from the component. It was an inline style
+ * to begin with, which meant the mobile override below never applied: an inline
+ * declaration outranks every stylesheet rule, media query or not, so the phone
+ * silently got the desktop budget.
+ */
+.creveal {
+  --creveal-screens: 3;
+  height: calc((var(--creveal-screens) + 1) * 100svh);
+  position: relative;
+}
+
+/* Reduced motion, or no JavaScript reaching the effect: the frame stops
+   reserving screens it is not going to use, and the stage stops sticking. */
+.creveal[data-static] {
+  height: auto;
+}
+
+.creveal[data-static] .creveal__stage {
+  position: static;
+  height: auto;
+  padding-block: clamp(4rem, 10vw, 9rem);
+}
+
+.creveal__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  /* The tiles travel from the foot of the stage, well outside the text column,
+     so the stage cannot clip them — but it also must not open a scroll
+     container of its own. */
+  overflow: clip;
+  padding-inline: var(--shell-pad, clamp(1.25rem, 4vw, 4rem));
+}
+
+/* ------------------------------------------------- THE BACKDROP */
+
+/*
+ * The opening frame. A full-bleed photograph behind the stage, cross-fading
+ * through all five, which the first fifteen percent of the scroll lifts and
+ * fades away — see the note in CapabilityReveal.tsx.
+ *
+ * It bleeds past the stage's inline padding deliberately: the stage is padded
+ * for type, and a backdrop that respected that padding would read as a large
+ * image in a box rather than as the screen the sequence opens on.
+ */
+.creveal__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* Behind the type and the tiles, in front of nothing. */
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+/*
+ * THE PLATES CROSS-DISSOLVE WITHOUT A DIP.
+ *
+ * The obvious version fades the outgoing plate to 0 while fading the incoming
+ * one to 1. Both are then translucent at the midpoint, the composite alpha
+ * falls to about 0.75, and the page background shows through — the backdrop
+ * visibly pales every few seconds, which on a white-first site reads as a flash.
+ *
+ * So only ONE plate ever animates. The outgoing image stays fully opaque
+ * underneath at a lower z-index and the incoming one fades in on top of it.
+ * Coverage never drops below 1, and the plate that has been replaced is only
+ * dropped once it is completely hidden.
+ */
+.creveal__plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 0;
+  /* Long, because a hard cut between two photographs at this size reads as a
+     glitch. Matches the 1.2s the reference used. */
+  transition: opacity 1200ms var(--ease-in-out);
+
+  /*
+   * A slow drift, so the opening frame is a moving picture rather than a
+   * screenshot.
+   *
+   * Runs on EVERY plate continuously rather than only the active one. Tying it
+   * to [data-active] would restart the animation on each change and snap the
+   * outgoing plate back to its start mid-dissolve, which is visible precisely
+   * because the dissolve is slow. Off-screen plates cost nothing; only one is
+   * ever painted.
+   */
+  animation: creveal-drift 19s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes creveal-drift {
+  from {
+    transform: scale(1.05) translate3d(-1.2%, 0.7%, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(1.4%, -1%, 0);
+  }
+}
+
+/* Offset starts, so two plates never move in step through a dissolve. */
+.creveal__plate:nth-child(2) {
+  animation-delay: -4s;
+}
+.creveal__plate:nth-child(3) {
+  animation-delay: -8s;
+}
+.creveal__plate:nth-child(4) {
+  animation-delay: -12s;
+}
+.creveal__plate:nth-child(5) {
+  animation-delay: -16s;
+}
+
+/* The one underneath: already fully faded in, waiting to be covered. It does
+   not animate, so it cannot contribute a dip. */
+.creveal__plate[data-under="true"] {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+}
+
+.creveal__plate[data-active="true"] {
+  opacity: 1;
+  z-index: 2;
+}
+
+/*
+ * The veil. Two jobs, and neither is decoration.
+ *
+ * The tiles start their run at the foot of the stage, over whatever the current
+ * photograph happens to be — five different images, one of them a near-white
+ * sky. The bottom of the gradient gives them a consistent ground to sit on.
+ *
+ * The top is weighted toward the page background so the floating navigation,
+ * which is translucent, has something predictable behind it.
+ */
+.creveal__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-background) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-background) 12%, transparent) 32%,
+    color-mix(in srgb, var(--color-background) 34%, transparent) 62%,
+    color-mix(in srgb, var(--color-background) 82%, transparent) 100%
+  );
+}
+
+/* Everything that is not the backdrop sits above it. */
+.creveal__eyebrow,
+.creveal__line {
+  position: relative;
+  z-index: 1;
+}
+
+/* Reduced motion, or no JavaScript: the backdrop becomes an ordinary image
+   block above the sentence rather than a full-bleed layer behind a stage that
+   is no longer sticky. The photograph is still shown — it is simply not
+   animated — and only the first plate is kept, because a cross-fade nobody
+   asked for is exactly what the preference is about. */
+.creveal[data-static] .creveal__backdrop {
+  position: relative;
+  inset: auto;
+  height: clamp(14rem, 34vw, 24rem);
+  border-radius: var(--r-lg);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.creveal[data-static] .creveal__plate:not([data-active="true"]) {
+  display: none;
+}
+
+.creveal__eyebrow {
+  margin: 0;
+}
+
+/*
+ * --t-lg, not --t-xl.
+ *
+ * At --t-xl this is 88px on a desktop viewport and the five clauses become a
+ * wall that runs past the fold — and the tiles, sized in em, grow with it into
+ * blocks that outweigh the words they are marking. The statement is stronger
+ * one step down, where the whole sentence lands on one screen and the tiles
+ * read as markers in the text rather than as the subject of it.
+ */
+.creveal__line {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: var(--tr-title);
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+
+/*
+ * Clauses are inline, not block, so the sentence wraps as one paragraph and the
+ * tiles sit on the text baseline wherever the line breaks put them. A grid or a
+ * flex row here would fix the tiles to positions the type does not actually
+ * have, and the whole effect depends on them landing where the words are.
+ */
+/* The clause is only a grouping box: it carries no opacity, because anything
+   set here would also apply to the tile inside it. See the note in the
+   component. */
+.creveal__clause {
+  color: inherit;
+}
+
+/* The words are what fades. Resting opacity is 1 — the driver takes it down and
+   brings it back, so the static state is the readable one. */
+.creveal__words {
+  color: inherit;
+}
+
+/* The discipline, in its own colour. --color-primary-text rather than
+   --color-primary: three of the five accents fail contrast as text on paper. */
+.creveal__lead {
+  color: var(--color-primary-text);
+}
+
+/*
+ * THE TILE.
+ *
+ * Sized in `em` so it scales with the headline at every breakpoint without a
+ * second clamp to keep in step, and given `vertical-align` rather than a
+ * margin nudge so it sits on the baseline the browser computes rather than one
+ * measured by eye at a single viewport width.
+ */
+/*
+ * THE TILE IS A PHOTOGRAPH.
+ *
+ * It began as a flat accent square, which was the right placeholder and the
+ * wrong finish: the animation's whole premise is that five real things gather
+ * into one sentence, and five swatches of brand colour are not five things.
+ *
+ * The accent survives as the frame — a hairline in the tile's taxonomy colour
+ * plus a tinted shadow — so the image reads as belonging to its discipline
+ * without a coloured overlay muddying the photograph itself.
+ *
+ * Still sized in `em` so it scales with the headline at every breakpoint
+ * without a second clamp to keep in step, and still `vertical-align` rather
+ * than a margin nudge so it sits on the baseline the browser computes.
+ */
+.creveal__tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 0.74em;
+  height: 0.74em;
+  vertical-align: -0.06em;
+  border-radius: 0.2em;
+  overflow: hidden;
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 12%,
+    var(--color-surface)
+  );
+
+  /*
+   * The bloom. A coloured halo in the tile's own taxonomy hue, thrown outside
+   * the box by box-shadow — which `overflow: hidden` does not clip, unlike a
+   * pseudo-element, so the picture stays cropped while the colour escapes.
+   *
+   * It grows on its own: a transform scales an element's shadows with it, so
+   * the 22px blur at rest becomes over 100px in the row phase without a single
+   * value being animated. Five photographs each lit in their own colour is
+   * where most of this section's colour now comes from, the numbers having
+   * gone.
+   */
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 60%, transparent),
+    0 2px 4px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    0 6px 16px -4px color-mix(in srgb, var(--color-primary) 40%, transparent),
+    0 0 22px 1px color-mix(in srgb, var(--color-primary) 34%, transparent);
+
+  /*
+   * NO `will-change: transform`, and its absence is load-bearing.
+   *
+   * Promoting the tile pins it to a composited layer whose texture Chrome
+   * rasterises at the scale it had when promoted — resting scale, 41px — and
+   * then stretches that texture 4.8x for the row phase. The pictures arrived
+   * visibly soft and no source resolution could have fixed it, because the
+   * source was never being read at size. Without the hint the layer is
+   * re-rasterised at the scale actually being painted.
+   *
+   * Five elements is well inside what that costs.
+   */
+  transform-origin: center;
+}
+
+/*
+ * THE IMAGE IS LAID OUT SIX TIMES TOO BIG, THEN SCALED DOWN.
+ *
+ * The tile's resting box is 0.74em — about 41px — and the driver scales it to
+ * roughly 200px for the row phase. A browser rasterises an image at its LAYOUT
+ * size, so at 100% the 640px source was being drawn into a 41px raster and then
+ * blown up 4.8x by the transform. The tiles arrived visibly pixelated, and no
+ * amount of source resolution could have fixed it: the source was never the
+ * constraint.
+ *
+ * Laying the image out at 600% and scaling it back by the same factor puts the
+ * raster at ~246px while the visual size is unchanged. At rest it is downscaled
+ * 6:1; at full row scale the net factor is 0.8, so it is STILL downscaling.
+ * Every phase now samples down, which is the only direction that stays sharp.
+ *
+ * --raster is one number rather than two literals because the width and the
+ * inverse scale must agree exactly; written separately they would not survive
+ * the first person who tuned one of them.
+ */
+.creveal__img {
+  --raster: 6;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--raster) * 100%);
+  height: calc(var(--raster) * 100%);
+  /* base.css sets `max-width: 100%` on every img, which is right everywhere
+     else and clamps this one straight back to the tile — the height ran to 600%
+     while the width stayed at 41px, so the picture was letterboxed AND still
+     rasterised small. Lifted only here. */
+  max-width: none;
+  transform: scale(calc(1 / var(--raster)));
+  transform-origin: top left;
+  object-fit: cover;
+  display: block;
+  /* The photographs are the only ones on the site and they are saturated. A
+     touch of desaturation keeps five of them inside a sentence from
+     outshouting the words they are punctuating. */
+  filter: saturate(0.92) contrast(1.02);
+}
+
+/*
+ * The index, visible only while the tile is large.
+ *
+ * At rest the tile is roughly a capital letter tall and "01" inside it would be
+ * three pixels of mud. It is sized as a fraction of the tile, so it grows with
+ * the tile during the row phase — where there is room for it — and shrinks back
+ * to nothing on the way home. No JavaScript involved: the scale comes from the
+ * parent's transform.
+ */
+@media (max-width: 720px) {
+  .creveal__line {
+    font-size: var(--t-lg);
+    max-width: 20ch;
+  }
+
+  /* Two screens rather than three. The same sequence over the same number of
+     swipes is a longer hold on a phone, where scrolling costs more effort. */
+  .creveal {
+    --creveal-screens: 2;
+  }
+}
+
+/* ------------------------------------------------------------- ARTICLE CARD
+
+   The insights deck. See components/system/ArticleCard.tsx for why each slot
+   measures what it measures.
+
+   The root sets no transform and no transition, deliberately. Every one of
+   these carries [data-tilt], spatial.css loads after this file, and both
+   properties are already owned there at equal specificity — declaring them
+   here would either lose silently or fight the tilt for the transform.
+   For the same reason there is no .acard::after: the tilt's specular
+   highlight already lives on that pseudo-element.
+   -------------------------------------------------------------------------- */
+
+.acard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: clamp(1.375rem, 2.4vw, 1.875rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.acard:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-line));
+  box-shadow: var(--shadow-2);
+}
+
+.acard__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.acard__topic {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+}
+
+.acard__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.acard__title {
+  font-family: var(--display);
+  font-size: clamp(1.0625rem, 0.95rem + 0.55vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-text);
+  transition: color var(--d-base) var(--ease-out);
+}
+
+.acard:hover .acard__title {
+  color: var(--color-primary-text);
+}
+
+.acard__note {
+  color: var(--color-text-muted);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+
+  /* Three lines, then stop. Standfirsts run from one sentence to three, and
+     without a clamp the tallest card sets the height of its whole grid row —
+     so one long summary adds dead white space to two innocent neighbours. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- the meter ---------------------------------------------------------- */
+
+.acard__meter {
+  /* margin-top:auto is what keeps the meter and the footer aligned across a
+     row of cards whose titles wrap to different numbers of lines. */
+  margin-top: auto;
+  padding-top: var(--s-5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.acard__meter-v {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.acard__track {
+  position: relative;
+  height: 4px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-line) 70%, transparent);
+}
+
+.acard__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width var(--d-slow) var(--ease-out);
+}
+
+/*
+ * Unread, the bar is measuring the ARTICLE (its length against the longest in
+ * the deck), not the reader. It is hatched and dimmed so the two can never be
+ * confused at a glance — a solid accent bar on an article nobody has opened is
+ * exactly the invented progress this component was rebuilt to avoid.
+ */
+.acard[data-state="new"] .acard__fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-primary) 55%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* ---- the footer --------------------------------------------------------- */
+
+.acard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.acard__links {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.acard__discs {
+  display: flex;
+  align-items: center;
+}
+
+.acard__disc {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--r-pill);
+  background: var(--color-primary);
+
+  /* The ring is the card's own background, which is what makes overlapping
+     discs read as a stack rather than as one blurred shape. */
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.acard__disc + .acard__disc {
+  margin-left: -0.4rem;
+}
+
+.acard__disc--more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 1.125rem;
+  padding: 0 0.3rem;
+  background: var(--color-line);
+  color: var(--color-text-muted);
+  font-family: var(--machine);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+}
+
+.acard__links-k {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.acard__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out);
+}
+
+.acard:hover .acard__pill {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 44%, transparent);
+}
+
+.acard__pill svg {
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.acard:hover .acard__pill svg {
+  transform: translateX(3px);
+}
+
+/* A finished piece steps back. It has done its job, and the deck should read
+   as "here is what is left" without hiding anything. */
+.acard[data-state="finished"] .acard__title {
+  color: var(--color-text-muted);
+}
+
+.acard[data-state="finished"]:hover .acard__title {
+  color: var(--color-primary-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acard__fill,
+  .acard__pill,
+  .acard__pill svg,
+  .acard__title {
+    transition: none;
+  }
+
+  .acard:hover .acard__pill svg {
+    transform: none;
+  }
+}
+
+/* The reading-history disclosure and its clear control. Deliberately quiet —
+   it is an obligation being met, not a feature being advertised. */
+
+.readnote {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-7);
+  font-size: var(--t-sm);
+  color: var(--color-text-subtle);
+}
+
+.readnote__clear {
+  font: inherit;
+  color: var(--color-primary-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.readnote__clear:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ============================================================== SCROLL EXPAND
+
+   The chapter opener. See components/system/ScrollExpand.tsx for why the plate
+   is clipped open rather than scaled up, and why nothing here touches the
+   scroll.
+
+   EVERY DEFAULT IS THE FINISHED STATE. --p and --reveal both rest at 1: plate
+   full bleed, title settled, lede readable. The driver's whole job is to take
+   that away at the top of the range and hand it back. Reduced motion, a failed
+   script and a browser with no JavaScript all land here, which is why this file
+   and not the component decides what "no animation" looks like.
+   ============================================================================ */
+
+.sxpand {
+  --p: 1;
+  --reveal: 1;
+  /* How many screens of scroll the plate takes to open. */
+  --sxpand-screens: 2.6;
+  /* The closed plate, as insets from each edge of the stage. Percentages
+     rather than pixels so the shape holds on any viewport. */
+  --sx-ix: 34%;
+  --sx-iy: 26%;
+
+  position: relative;
+  height: calc(var(--sxpand-screens) * 100svh);
+}
+
+/* No animation means no runway: without this the section would still reserve
+   two and a half empty screens for a plate that is already open. */
+.sxpand[data-static] {
+  height: auto;
+}
+
+.sxpand__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: hidden;
+  /* The wash blends, and a blending group is bounded by the nearest stacking
+     context — without this it would reach past the stage and darken the page. */
+  isolation: isolate;
+}
+
+.sxpand[data-static] .sxpand__stage {
+  position: relative;
+  height: min(100svh, 42rem);
+}
+
+/*
+ * The field behind the plate. A gradient rather than a second photograph: one
+ * image is a moment, two is a slideshow.
+ *
+ * AND IT IS DARK, IN BOTH THEMES. The title crosses from the field onto the
+ * photograph as the plate opens, so one ink has to read against both. Over a
+ * pale field that is impossible: white vanishes outside the plate and black
+ * vanishes inside it. The reference solves the same problem with
+ * mix-blend-difference, which works but hands the colour of every word to
+ * whatever happens to be behind it.
+ *
+ * Making the whole stage dark decides it instead of negotiating it, and it
+ * gives the page something it wanted anyway — this is the one chapter break in
+ * fourteen sections, and the site already punctuates with dark bands.
+ */
+.sxpand__field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: calc(1 - var(--p));
+  background:
+    radial-gradient(
+      62% 50% at 82% 10%,
+      color-mix(in srgb, var(--p-violet) 52%, transparent) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      54% 48% at 14% 82%,
+      color-mix(in srgb, var(--p-cyan) 34%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(168deg, #121a33 0%, #0a0e1a 62%, #070910 100%);
+}
+
+.sxpand__plate {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* The image is always full bleed; the clip decides how much of it you get.
+     `round` keeps the corners exact at every step, which a scale cannot. */
+  clip-path: inset(
+    calc((1 - var(--p)) * var(--sx-iy)) calc((1 - var(--p)) * var(--sx-ix))
+      round calc((1 - var(--p)) * var(--r-lg))
+  );
+}
+
+.sxpand__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* A small counter-scale so the composition opens up rather than merely being
+     uncovered. Small on purpose: the image is rasterised for the full-bleed
+     size, and anything larger would resample it. */
+  transform: scale(calc(1.14 - var(--p) * 0.14));
+}
+
+/*
+ * The scrim, and it is doing accessibility work rather than mood work.
+ *
+ * The illustration's sky is pale — around 0.5 relative luminance — and white
+ * type on that is roughly 2:1. The first version used a flat 180deg wash at
+ * half opacity, which looked fine and left the lede sitting at about 2.5:1 over
+ * the brightest part of the image.
+ *
+ * So the wash is two layers: a base that holds the whole frame down, and a
+ * radial concentrated exactly where the type block sits, which is what buys the
+ * contrast without flattening the corners of the picture into grey.
+ */
+.sxpand__wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      74% 48% at 50% 46%,
+      rgba(4, 8, 16, 0.66) 0%,
+      rgba(4, 8, 16, 0.3) 62%,
+      transparent 88%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 10, 20, 0.32) 0%,
+      rgba(6, 10, 20, 0.46) 52%,
+      rgba(6, 10, 20, 0.36) 100%
+    );
+  /*
+   * Lighter than it was, because the imagery changed under it.
+   *
+   * It was tuned against a photograph with a bright sky, where only a heavy
+   * scrim held white type. The generated renders are high-key with a lot of
+   * white space, and the same scrim turned the whole frame grey — it was
+   * protecting the type by destroying the picture. The type now carries its
+   * own shadow instead, which costs the image nothing.
+   */
+  opacity: calc(0.46 + (1 - var(--p)) * 0.34);
+}
+
+.sxpand__type {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  text-align: center;
+  color: #fff;
+  /* Carries the type over the light parts of the image so the scrim above does
+     not have to flatten the whole frame to do it. */
+  text-shadow:
+    0 1px 2px rgba(4, 8, 16, 0.5),
+    0 4px 24px rgba(4, 8, 16, 0.55);
+}
+
+.sxpand__eyebrow {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/*
+ * The colour is set here rather than inherited from .sxpand__type. base.css
+ * gives h2 its own `color: var(--color-text)`, which is (0,0,1) — enough to
+ * beat a colour inherited from a parent, because inheritance loses to any
+ * declaration at all. The title was rendering black over the photograph.
+ */
+.sxpand__title {
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 1.4rem + 4.4vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/*
+ * The two halves part as the plate opens.
+ *
+ * 9vw rather than the original's 15-18: past about ten the words reach the
+ * edges of the viewport and the title stops being readable, which is a strange
+ * thing to do to the one sentence naming the section.
+ */
+.sxpand__word {
+  display: block;
+  will-change: transform;
+}
+
+.sxpand__word--a {
+  transform: translateX(calc(var(--p) * -9vw));
+}
+
+.sxpand__word--b {
+  transform: translateX(calc(var(--p) * 9vw));
+}
+
+.sxpand__after {
+  max-width: 44ch;
+  opacity: var(--reveal);
+  transition: opacity var(--d-base) var(--ease-out);
+}
+
+.sxpand__lede {
+  font-size: var(--t-lede, 1.0625rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* The invitation to keep scrolling, which stops being true once you have. */
+.sxpand__hint {
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+  opacity: calc(1 - var(--p));
+}
+
+@media (max-width: 720px) {
+  .sxpand {
+    /* A shorter runway. Two and a half screens of swiping to open one plate is
+       a longer hold on a phone, where scrolling costs more effort. */
+    --sxpand-screens: 1.9;
+    --sx-ix: 13%;
+    --sx-iy: 24%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sxpand__after {
+    transition: none;
+  }
+
+  /* Belt and braces: the driver returns early under reduced motion, but if it
+     never ran at all these are the values the CSS above already rests at. */
+  .sxpand {
+    --p: 1;
+    --reveal: 1;
+  }
+}
+
+/* ================================================================ SYSTEM WALL
+
+   See components/system/SystemWall.tsx for why there is no inner scroller, why
+   the cards are the archive rather than photographs, and why the whole thing is
+   aria-hidden.
+
+   BOTH PROGRESS VALUES REST AT 1 — unfurled, matrix settled. That is the
+   finished state, and it is what reduced motion and a failed script get.
+   ============================================================================ */
+
+/*
+ * Both progress values are declared non-inherited.
+ *
+ * Custom properties inherit by default, so writing one on the frame invalidates
+ * computed style for everything beneath it — here, twenty-four cards and six
+ * hundred SVG rects. `inherits: false` plus writing each value onto the handful
+ * of elements that actually read it keeps the invalidation to those elements.
+ *
+ * HONEST NOTE ON WHAT THIS BOUGHT: measured at 4x CPU throttle on a 412px
+ * viewport, before and after, it changed nothing — style recalculation stayed
+ * at a ~28ms median either way. Removing the wall from the page entirely made
+ * that figure WORSE (39ms), which is what finally showed the cost is page-wide
+ * and has nothing to do with this section. The declaration is kept because it
+ * is the correct way to write a scroll-driven custom property and it bounds a
+ * real invalidation, not because it fixed a measured problem here.
+ *
+ * The initial value is 1 — the finished state — which is what reduced motion
+ * and a failed script get, because the driver then never writes at all.
+ */
+@property --unfurl {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: false;
+}
+
+@property --depth {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: false;
+}
+
+.wall {
+  --wall-screens: 3;
+
+  position: relative;
+  height: calc(var(--wall-screens) * 100svh);
+}
+
+.wall[data-static] {
+  height: auto;
+}
+
+.wall__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.wall[data-static] .wall__stage {
+  position: relative;
+  height: min(100svh, 40rem);
+}
+
+/*
+ * The unfurl, as a clip rather than a size.
+ *
+ * The original animates width and height from 90vw/80vh to full bleed, which is
+ * a layout pass on every frame of the scroll. Measured here: CLS 0.12 on a page
+ * that was at 0, plus a forced reflow, because everything inside the banner is
+ * re-laid-out the whole way while it opens.
+ *
+ * The banner is now always full size and the clip decides how much of it you
+ * see. Nothing inside it ever moves, `round` keeps the corner radius exact at
+ * every step, and the whole thing composites. The 3px border the original
+ * animates is dropped rather than faked: on a shape being clipped open it was a
+ * detail nobody could see move.
+ */
+.wall__banner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #06070c;
+  isolation: isolate;
+  clip-path: inset(
+    calc((1 - var(--unfurl)) * 10svh) calc((1 - var(--unfurl)) * 5vw) round
+      calc((1 - var(--unfurl)) * 48px)
+  );
+}
+
+.wall__space {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+/*
+ * The matrix. Starts far away and steeply skewed, and turns toward the reader.
+ *
+ * The end state is deliberately not square-on: 8 degrees of yaw left in it is
+ * what keeps it reading as a wall in a room rather than a flat contact sheet,
+ * and it is the state reduced motion sees.
+ */
+.wall__matrix {
+  display: flex;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  align-items: center;
+  justify-content: center;
+  width: 132vw;
+  height: 150vh;
+  /*
+   * NOT preserve-3d, and the original's use of it buys nothing here.
+   *
+   * preserve-3d exists so children can occupy their own places in 3D space.
+   * Every card in this matrix is coplanar — the columns translate in Y and
+   * nothing else — so flattening produces an identical image and lets the
+   * browser rasterise the wall once and transform it, rather than compositing
+   * twenty-four separate layers of SVG for the whole scroll.
+   */
+  transform: translateZ(calc(-800px + var(--depth) * 800px))
+    rotateX(calc(25deg - var(--depth) * 21deg))
+    rotateY(calc(-45deg + var(--depth) * 37deg))
+    rotateZ(calc(15deg - var(--depth) * 13deg));
+  will-change: transform;
+}
+
+.wall__col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  width: 24vw;
+  min-width: 11rem;
+  will-change: transform;
+}
+
+/* Each column drifts at its own rate and from its own start, which is the whole
+   parallax: three columns moving together would just be one moving plane. */
+.wall__col:nth-child(1) {
+  transform: translateY(calc(var(--depth) * -34%));
+}
+
+.wall__col:nth-child(2) {
+  transform: translateY(calc(-34% + var(--depth) * 42%));
+}
+
+.wall__col:nth-child(3) {
+  transform: translateY(calc(var(--depth) * -28%));
+}
+
+.wall__col:nth-child(4) {
+  transform: translateY(calc(-26% + var(--depth) * 34%));
+}
+
+.wall__card {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  /* The same plate treatment the archive entries carry, so the wall is
+     recognisably made of the cards below it. */
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--color-primary) 92%, black) 0%,
+    color-mix(in srgb, var(--color-secondary) 70%, black) 100%
+  );
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+.wall__card svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wall__code {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+  font-family: var(--machine);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* The vignette: four inset shadows that fade the wall into the dark at every
+   edge, so it reads as continuing past the frame rather than stopping at it. */
+.wall__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow:
+    inset 0 100px 150px -50px #06070c,
+    inset 0 -100px 150px -50px #06070c,
+    inset 150px 0 150px -50px #06070c,
+    inset -150px 0 150px -50px #06070c;
+}
+
+@media (max-width: 900px) {
+  .wall {
+    /* Two screens, not three: a longer hold costs more on a phone. */
+    --wall-screens: 2.2;
+  }
+
+  .wall__matrix {
+    width: 150vw;
+  }
+
+  .wall__col {
+    width: 40vw;
+  }
+
+  /* Four columns of plates at 40vw each is a wall you cannot read. Two are
+     dropped rather than all four shrunk, so the pair that remain stay legible. */
+  .wall__col:nth-child(3),
+  .wall__col:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing to reset: the driver returns before writing anything, and the
+     @property initial values above are already the finished state. */
+  .wall__matrix,
+  .wall__col {
+    will-change: auto;
+  }
+}
+
+/* ------------------------------------------------------- GENERATED ARTWORK
+
+   The archive entries, the system wall and the statement figure all carry
+   generated plates now rather than the seeded dot field. One rule set, so the
+   three places cannot drift apart.
+   -------------------------------------------------------------------------- */
+
+.wcard__art,
+.wall__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* The plate is the card's own coloured ground; the art sits on it and the card
+   keeps its accent through the gradient showing at the edges of a cover crop. */
+.wcard__art {
+  transition: transform var(--d-slow) var(--ease-out);
+}
+
+.wcard:hover .wcard__art {
+  transform: scale(1.03);
+}
+
+/* ---- the statement figure ------------------------------------------------
+
+   Replaces a panel of prose beside a headline. The picture carries the weight
+   and the caption states the point in one sentence instead of four. */
+
+.statement {
+  position: relative;
+  margin: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+  isolation: isolate;
+}
+
+.statement__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+/*
+ * The caption sits over the foot of the picture, so the figure reads as one
+ * object rather than a picture with a paragraph stuck underneath. The scrim is
+ * on the caption itself rather than a separate layer — one element, and it can
+ * never drift out of register with the text it is protecting.
+ */
+.statement__cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  color: #fff;
+  background: linear-gradient(
+    0deg,
+    rgba(6, 10, 20, 0.9) 0%,
+    rgba(6, 10, 20, 0.72) 55%,
+    rgba(6, 10, 20, 0) 100%
+  );
+}
+
+.statement__cap .meta--signal {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.statement__text {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  max-width: 46ch;
+  text-shadow: 0 1px 3px rgba(4, 8, 16, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcard__art {
+    transition: none;
+  }
+
+  .wcard:hover .wcard__art {
+    transform: none;
+  }
+}
+
+/*
+ * A scrim under the labels, and it is a contrast fix rather than a flourish.
+ *
+ * The plate's meta row — the system code and the category — is white, which was
+ * correct when the plate underneath was a dark accent gradient. The generated
+ * artwork is high-key, so on the pale plates the labels dropped to roughly 1.5:1
+ * and effectively vanished. The gradient is short and only over the type, so it
+ * buys the contrast without dulling the picture.
+ */
+.wcard__plate::after,
+.wall__card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 42%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 20, 0.62) 0%,
+    rgba(6, 10, 20, 0.28) 55%,
+    transparent 100%
+  );
+}
+
+.wcard__meta,
+.wall__code {
+  z-index: 2;
+}
+
+/* The capability-map stage plate. Sits above the stage number so the row reads
+   picture → number → name → blurb, which is the order the eye takes anyway. */
+.caprow__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  margin-bottom: var(--s-4);
+  box-shadow: var(--shadow-1);
+}
+
+/* ------------------------------------------------------- THE INTAKE SELECTOR
+
+   A typed question, five stages, and a banner that turns the answer into a
+   link. See components/system/Intake.tsx for what it is for.
+
+   Three things here are deliberate departures from the donated design this was
+   ported from:
+
+   1. THE SELECTED PILL IS NOT A SOLID FILL. The original fills it with the
+      brand colour and sets the label white. That is fine against one colour
+      and wrong against five: white on --cat-growth measures 2.4:1 and on
+      --cat-experience 2.9:1. So a selected pill takes a 10% wash of its
+      accent, a full-strength border, and its label in --color-primary-text —
+      the token set that exists precisely because three of the five accents
+      cannot carry white text.
+
+   2. THE CHECK SLOT IS ALWAYS RESERVED. Animating the tick's width would
+      reflow the pill row on every click. The slot is 14px whether or not it is
+      ticked, so selecting only changes paint, and the row never jumps under a
+      cursor that is still moving across it.
+
+   3. THE HEIGHT COMES FROM grid-template-rows, NOT FROM JAVASCRIPT. The hint
+      and the banner are two rows of one grid trading 1fr for 0fr. No measured
+      heights, nothing to recompute on resize, and the copy can change length
+      without anybody remembering to update a number.
+   -------------------------------------------------------------------------- */
+
+.intake__grid {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  margin-top: var(--s-7);
+}
+
+@media (min-width: 62rem) {
+  .intake__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+
+  .intake__lead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* The picture spans both rows of the left column, so it stays beside the
+     question AND the pills rather than floating above one of them. */
+  .intake__plate {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .intake__choose {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* ---- the question ------------------------------------------------------- */
+
+.intake__title {
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--color-text);
+  margin: var(--s-4) 0 0;
+
+  /* The sentence arrives one character at a time and wraps to two lines, so
+     the box is reserved for two lines from the first frame. Without this the
+     whole section below it moves down as the second line appears — a layout
+     shift caused entirely by decoration, which is the worst kind. */
+  min-height: 2.12em;
+  white-space: pre-wrap;
+}
+
+.intake__caret {
+  display: inline-block;
+  width: 0.055em;
+  min-width: 2px;
+  height: 0.92em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: var(--color-primary);
+  animation: intake-blink 1s step-end infinite;
+}
+
+@keyframes intake-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.intake__lede {
+  margin-top: var(--s-5);
+  max-width: 46ch;
+}
+
+/* ---- the picture -------------------------------------------------------- */
+
+.intake__plate {
+  margin: 0;
+}
+
+.intake__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-surface-sunken);
+  box-shadow: var(--shadow-2);
+}
+
+/* All five stacked, one visible. Cross-fading avoids the decode flash a single
+   swapped src produces the first time the cursor crosses each pill. */
+.intake__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--d-slow) var(--ease-out);
+}
+
+.intake__art[data-on="true"] {
+  opacity: 1;
+}
+
+.intake__cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+}
+
+.intake__capnote {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  max-width: 48ch;
+}
+
+.intake__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ---- the pills ---------------------------------------------------------- */
+
+.intake__ask {
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.intake__hint {
+  font-size: var(--t-sm);
+  color: var(--color-text-subtle);
+  margin: var(--s-2) 0 0;
+}
+
+.intake__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.intake__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text-muted);
+  font-family: var(--machine);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out),
+    background var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out);
+}
+
+.intake__pill:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-line));
+}
+
+.intake__pill:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.intake__pill[aria-pressed="true"] {
+  transform: translateY(-2px);
+  /*
+   * Mixed into --color-surface, not --color-primary-soft.
+   *
+   * Two reasons, both measured. --color-primary-soft is a 10% mix into
+   * TRANSPARENT, so what the label is actually read against is whatever the
+   * band and the aurora happen to put behind it — a contrast ratio that moves
+   * with the background. And at 10% the wash darkens the ground enough to pull
+   * --cat-experience-text down to 4.52:1, which is a pass by two hundredths on
+   * 12px uppercase mono. Over an opaque surface at 7% the five accents measure
+   * 4.70, 4.81, 4.93, 4.94 and 4.98, and none of them depend on what is
+   * painted underneath.
+   */
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+  box-shadow: var(--shadow-primary);
+}
+
+.intake__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-primary-text);
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity var(--d-fast) var(--ease-out),
+    transform var(--d-base) var(--ease-spring);
+}
+
+.intake__pill[aria-pressed="true"] .intake__check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---- the banner --------------------------------------------------------- */
+
+.intake__swap {
+  display: grid;
+  grid-template-rows: 1fr 0fr;
+  transition: grid-template-rows var(--d-base) var(--ease-out);
+  margin-top: var(--s-6);
+}
+
+.intake__swap[data-open="true"] {
+  grid-template-rows: 0fr 1fr;
+}
+
+.intake__swap > * {
+  overflow: hidden;
+  min-height: 0;
+  transition: opacity var(--d-base) var(--ease-out);
+}
+
+.intake__empty {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-style: italic;
+  color: var(--color-text-subtle);
+}
+
+/*
+ * The donated design sets this line to 50% opacity to read as a placeholder.
+ * Measured, that is 2.4:1 against both grounds — and this is the sentence that
+ * tells someone what to do with the control above it, so it is instructional
+ * text rather than decoration and has to be legible at rest. The token on its
+ * own is already the quiet one (5.14:1); italic carries the "not yet" without
+ * costing anything. Opacity is now only the transition out.
+ */
+
+.intake__swap[data-open="true"] .intake__empty {
+  opacity: 0;
+}
+
+/* The row clips its overflow, which would also clip a focus ring drawn just
+   outside the link inside it. Three pixels of slack is enough for the ring and
+   collapses to nothing along with everything else. */
+.intake__banner {
+  padding-block: 3px;
+  opacity: 0;
+}
+
+.intake__swap[data-open="true"] .intake__banner {
+  opacity: 1;
+}
+
+.intake__ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  background: var(--color-surface);
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 30%, var(--color-line));
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+
+.intake__readytext {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  flex: 1 1 20rem;
+}
+
+.intake__readynames {
+  font-family: var(--display);
+  font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+.intake__readynote {
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: var(--color-text-subtle);
+}
+
+.intake__go {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The caret is the animation's only remaining trace once the typing is
+     switched off upstream (see useTypeGate), and a blinking block is exactly
+     the kind of thing this preference is asking us to stop doing. */
+  .intake__caret {
+    animation: none;
+    opacity: 1;
+  }
+
+  .intake__art,
+  .intake__pill,
+  .intake__check,
+  .intake__swap,
+  .intake__swap > * {
+    transition: none;
+  }
+
+  .intake__pill:hover,
+  .intake__pill[aria-pressed="true"] {
+    transform: none;
+  }
+}

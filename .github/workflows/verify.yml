@@ -1,0 +1,72 @@
+# Runs the same gate the contributing guide asks for locally, so "it passed on
+# my machine" and "it passes" are the same statement.
+#
+# `npm run verify` is typecheck -> lint -> test -> build, and build is the
+# expensive, load-bearing half: it runs prepare:hero, generates the OG card and
+# the icons, compiles, and prerenders 58 static heads plus the sitemap. A change
+# that breaks any of those breaks the deployed site rather than a test, so the
+# build belongs in CI even though this is a static project with no server.
+#
+# Node is pinned to 24 in both places on purpose. The prerenderer imports
+# src/lib/routes.ts directly and relies on native TypeScript stripping being on
+# by default, which is Node 23.6 and later. A runner that silently drifted to 22
+# would fail inside routes.ts with a parse error that looks like a code fault
+# and is not one.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A second push to the same branch makes the first run's result irrelevant.
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # `ci` rather than `install`: it installs from the lockfile exactly and
+      # fails if package.json and the lockfile disagree, which is the check that
+      # catches a dependency added without committing the lock.
+      - name: Install
+        run: npm ci
+
+      - name: Verify (typecheck, lint, test, build)
+        run: npm run verify
+
+      # Formatting is deliberately NOT part of `verify`: locally it should be a
+      # save action, not a gate that fails your build over a line break. In CI it
+      # is worth asserting, because a diff full of reformatting is what happens
+      # when it drifts.
+      - name: Formatting
+        run: npm run format:check
+
+      # Advisory. Fails only on a high or critical advisory with a fix
+      # available — anything lower is noise that would train people to ignore a
+      # red build, which is the failure mode this is meant to prevent.
+      - name: Audit
+        run: npm audit --audit-level=high
+
+      # The prerendered output is the deployable artefact. Keeping it makes a
+      # failed deploy debuggable from the run that produced it.
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
