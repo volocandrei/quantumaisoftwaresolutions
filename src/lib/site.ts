@@ -23,8 +23,8 @@
  * exist. The optional-chain on `import.meta.env` is what makes that safe.
  */
 
-import { localePath } from "./locale";
-import type { Locale } from "./locale";
+import { localePath } from "./locale.ts";
+import type { Locale } from "./locale.ts";
 
 function readEnv(key: string, fallback: string): string {
   // Vite (browser + dev server).
