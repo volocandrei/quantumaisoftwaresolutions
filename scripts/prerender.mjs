@@ -181,10 +181,20 @@ function headFor(path, seo, locale) {
     tags.push(`<meta name="robots" content="noindex, follow" />`);
   }
 
-  for (const alt of liveAlternates(path)) {
-    tags.push(
-      `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
-    );
+  // hreflang says "this page and these others are the same page in different
+  // languages." A noindex page — /privacy, /terms, the 404 — is not indexed in
+  // any locale, so advertising alternates for it is a claim about pages nobody
+  // may list; and a draft locale's own page is not one to advertise itself
+  // FROM, even once a second locale is live and liveAlternates() has entries to
+  // offer — /fr/services should not carry hreflang while French is still a
+  // draft, even after German launches. Both checks are on the page currently
+  // being written, not on the alternate being emitted.
+  if (isLive(locale) && !seo.noindex) {
+    for (const alt of liveAlternates(path)) {
+      tags.push(
+        `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
+      );
+    }
   }
 
   tags.push(
