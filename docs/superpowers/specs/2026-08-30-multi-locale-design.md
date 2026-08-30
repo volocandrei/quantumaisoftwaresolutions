@@ -299,5 +299,7 @@ tests `routes.ts` rather than running the build.
 ## Launch checklist, for later
 
 When a locale's translations land: flip `LOCALE_STATUS`, run `npm run build`,
-confirm the sitemap grew by sixty-seven URLs, confirm `hreflang` appears on all
-three locales including `x-default`, and resubmit the sitemap.
+confirm the sitemap grew by sixty-five URLs — sixty-seven routes minus the two
+`noindex` legal stubs, which never entered the sitemap in any locale — confirm
+`hreflang` appears on all three locales including `x-default`, and resubmit
+the sitemap.
