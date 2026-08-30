@@ -53,6 +53,7 @@ import {
   isLive,
   liveAlternates,
   localePath,
+  stripLocale,
 } from "../src/lib/locale.ts";
 import {
   CONTACT_IS_PLACEHOLDER,
@@ -472,8 +473,15 @@ const SEGMENT_ORDER = [
   ["contact", "Contact"],
 ];
 
+/*
+ * `indexableRoutes` hands back paths with a locale prefix attached — /de/services
+ * next to /services. A locale prefix is not a topic, so it has to come off before
+ * segmenting or every German page piles into one catch-all "de" group instead of
+ * sitting inside Services, Technology and the rest next to their English twins.
+ */
 function segmentOf(path) {
-  return path === "/" ? "" : path.split("/")[1];
+  const bare = stripLocale(path);
+  return bare === "/" ? "" : bare.split("/")[1];
 }
 
 function buildLlmsTxt(entries) {
