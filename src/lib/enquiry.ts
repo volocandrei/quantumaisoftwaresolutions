@@ -1,5 +1,7 @@
 import type { ServiceGroupId } from "../data/services";
 import { t } from "../i18n/chrome";
+import { ACTIVE_LOCALE } from "./activeLocale";
+import { LOCALE_TAGS } from "./locale";
 import { FORM_ENABLED, SITE } from "./site";
 
 /**
@@ -104,7 +106,13 @@ export function validateEnquiry(e: Enquiry): EnquiryErrors {
   if (detail.length < 20) {
     errors.detail = t.form.errDetailShort;
   } else if (detail.length > LIMITS.detail) {
-    errors.detail = `Keep it under ${LIMITS.detail.toLocaleString()} characters — we will ask for the rest.`;
+    // Grouped in the active locale rather than whatever the browser happens
+    // to be set to — a German or French visitor reading "4.000" or "4 000"
+    // rather than "4,000" is the same reasoning as everything else in
+    // src/i18n/chrome.ts, just reached through Intl instead of a dictionary.
+    errors.detail = t.form.errDetailLong(
+      LIMITS.detail.toLocaleString(LOCALE_TAGS[ACTIVE_LOCALE]),
+    );
   }
 
   return errors;

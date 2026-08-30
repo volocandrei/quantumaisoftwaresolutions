@@ -113,12 +113,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   honestly is — and it is only ever seen by someone who typed the URL, since a
   draft locale is invisible to every crawler.
 
-  Four strings stay English regardless of locale, all in `Contact.tsx`, all of
-  them dead code until a contact endpoint is configured: the `unreachable` and
-  `unconfigured` status paragraphs, the notice shown when the form has no
-  destination wired up, and the message a real, configured endpoint would show
-  on a failed submission. Translating unreachable code buys nothing and costs a
-  review of German copy nobody can currently trigger.
+  Five strings stay English regardless of locale, and not all of them in
+  `Contact.tsx`. Four are dead code until a contact endpoint is configured, all
+  in `Contact.tsx`: the `unreachable` and `unconfigured` status paragraphs, the
+  notice shown when the form has no destination wired up, and the message a
+  real, configured endpoint would show on a failed submission. Translating
+  unreachable code buys nothing and costs a review of German copy nobody can
+  currently trigger. The fifth is live on every visit and lives in
+  `Intake.tsx`: the ready-banner summary ("N services in scope. N box/boxes
+  pre-ticked…") needs plural rules this dictionary does not build, so it stays
+  English rather than shipping a German or French sentence that is grammatically
+  wrong for one count in three.
 
   `/de/nonexistent` returns the English 404 shell, not a German one. A static
   host serves one root `404.html`; a direct hit on an unknown address gets that
