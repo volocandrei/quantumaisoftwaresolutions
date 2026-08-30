@@ -17,6 +17,7 @@ import {
 } from "../lib/locale";
 import { allRoutes } from "../lib/routes";
 import { ACTIVE_LOCALE } from "../lib/activeLocale";
+import { SITE, canonicalUrl } from "../lib/site";
 
 /**
  * THE LOCALE MAPPING
@@ -211,5 +212,26 @@ describe("the active locale", () => {
     // mapping itself is covered above; what this pins down is that the module
     // reads the real URL and does not throw when imported.
     expect(ACTIVE_LOCALE).toBe(DEFAULT_LOCALE);
+  });
+});
+
+describe("canonical urls", () => {
+  it("leaves the default locale exactly where it is", () => {
+    expect(canonicalUrl("/services", "en")).toBe(`${SITE.origin}/services`);
+    expect(canonicalUrl("/", "en")).toBe(`${SITE.origin}/`);
+  });
+
+  it("puts a prefixed locale in the canonical, not just in the address bar", () => {
+    // The bug this exists to prevent: under a basename, useLocation() returns
+    // "/services" for /de/services. A canonical built from that hands every
+    // German page to its English twin and undoes the entire change.
+    expect(canonicalUrl("/services", "de")).toBe(`${SITE.origin}/de/services`);
+    expect(canonicalUrl("/", "fr")).toBe(`${SITE.origin}/fr`);
+  });
+
+  it("does not double a prefix that is already there", () => {
+    expect(canonicalUrl("/de/services", "de")).toBe(
+      `${SITE.origin}/de/services`,
+    );
   });
 });
