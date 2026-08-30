@@ -88,14 +88,21 @@ function ld(value) {
  *
  * A single-segment path gets no breadcrumb at all: a two-item trail of
  * "Home > About" is markup for no information.
+ *
+ * The path walked for segment titles is always the bare, unlocalised one —
+ * `STATIC_SEO` is keyed on bare paths, so walking a `/de`-prefixed path would
+ * miss every lookup and de-slugify the locale segment itself into a crumb
+ * reading "De". Only each `item.url` is localised, via `canonicalUrl`, so the
+ * trail's names and its URLs agree with the rest of this page's own `url` and
+ * `WebPage` entry without corrupting either.
  */
-function crumbsFor(path, title) {
+function crumbsFor(path, title, locale) {
   if (path === "/") return null;
 
   const segments = path.split("/").filter(Boolean);
   if (segments.length < 2) return null;
 
-  const items = [{ name: SITE.short, url: `${SITE.origin}/` }];
+  const items = [{ name: SITE.short, url: canonicalUrl("/", locale) }];
   let walked = "";
 
   for (const [i, segment] of segments.entries()) {
@@ -106,7 +113,7 @@ function crumbsFor(path, title) {
         ? title
         : (STATIC_SEO[walked]?.title ??
           segment.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())),
-      url: `${SITE.origin}${walked}`,
+      url: canonicalUrl(walked, locale),
     });
   }
 
@@ -171,7 +178,7 @@ function headFor(path, seo, locale) {
   if (seo.schema) graph.push(seo.schema);
 
   // Breadcrumbs, where the path is deep enough for them to say anything.
-  const crumbs = crumbsFor(path, seo.title);
+  const crumbs = crumbsFor(path, seo.title, locale);
   if (crumbs) graph.push(crumbs);
 
   const tags = [
