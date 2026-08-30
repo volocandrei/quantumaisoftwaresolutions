@@ -16,6 +16,7 @@ import {
   stripLocale,
 } from "../lib/locale";
 import { allRoutes } from "../lib/routes";
+import { ACTIVE_LOCALE } from "../lib/activeLocale";
 
 /**
  * THE LOCALE MAPPING
@@ -201,5 +202,14 @@ describe("router basename", () => {
   it("gives a prefixed locale its prefix", () => {
     expect(basenameFor("de")).toBe("/de");
     expect(basenameFor("fr")).toBe("/fr");
+  });
+});
+
+describe("the active locale", () => {
+  it("is the locale of the document's own URL", () => {
+    // jsdom serves the suite from "/", so this is the default locale. The
+    // mapping itself is covered above; what this pins down is that the module
+    // reads the real URL and does not throw when imported.
+    expect(ACTIVE_LOCALE).toBe(DEFAULT_LOCALE);
   });
 });
