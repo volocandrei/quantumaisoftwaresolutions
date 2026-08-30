@@ -16,6 +16,23 @@ import type { Locale } from "../lib/locale";
  * only ever seen by somebody who typed the URL: draft locales are noindex and
  * absent from the sitemap. See src/lib/locale.ts.
  *
+ * ── WHERE THE LINE FALLS, LINK BY LINK ──────────────────────────────────────
+ *
+ * The same test applies wherever a structural destination is linked, not only
+ * to PRIMARY_NAV/FOOTER_NAV/LEGAL_NAV as a group: a link's label is translated
+ * when it describes its destination, and left alone when it IS the
+ * destination's name. "Process" describes what is at /process; "The Quantum
+ * Method" is what that page calls itself. "Questions" describes /faq; "AI
+ * Knowledge Centre" names /ai. The dictionary decides this — via `nav` and
+ * `navLabel` below — not which array or component the link happens to live in.
+ * A literal that skips `navLabel` because it is inline in a component rather
+ * than sourced from src/data/company.ts translates by accident depending on
+ * which file somebody copied it from, which is what this rule replaces.
+ *
+ * `/ai` is deliberately absent from `nav`: "AI Knowledge Centre" is the page's
+ * name, and `navLabel`'s fallback to the untranslated data label is what
+ * leaves a name alone without a special case here.
+ *
  * ── WHY THERE ARE NO KEYS ───────────────────────────────────────────────────
  *
  * No t("nav.menu.open"). English is the type, so `Record<Locale, typeof en>`
@@ -63,6 +80,28 @@ const en = {
   returnToStart: "Return to start",
 
   /**
+   * The error boundary — src/components/system/ErrorBoundary.tsx. A full-page
+   * visitor-facing screen, chrome by the same test as NotFound, missed by the
+   * original scope because nothing enumerated it directly.
+   */
+  errorChip: "Unhandled error",
+  errorHeading: "Something in this page failed.",
+  errorLede:
+    "Not your fault, and not something you can work around by trying again in the same place. The rest of the site is unaffected.",
+  errorBackToStart: "Back to the start",
+  errorTellUs: "Tell us what you were doing",
+  errorNote:
+    "If this keeps happening, the last thing you clicked is the useful detail — we can find the rest from that.",
+
+  /** CommandPalette affordances. The results themselves are offering, not chrome. */
+  searchPlaceholder: "Search services, work, insights…",
+  paletteNavigate: "Navigate",
+  paletteOpen: "Open",
+  closeCommandPalette: "Close command palette",
+  commandPaletteLabel: "Quantum command",
+  paletteSearchLabel: "Search",
+
+  /**
    * Navigation labels, keyed by the route they point at.
    *
    * The labels themselves live in src/data/company.ts and stay English there —
@@ -78,6 +117,9 @@ const en = {
     "/about": "About",
     "/privacy": "Privacy",
     "/terms": "Terms",
+    "/process": "Process",
+    "/faq": "Questions",
+    "/contact": "Contact",
   } as Record<string, string>,
 
   /** Footer column headings. The items beneath them are offering names. */
@@ -139,6 +181,13 @@ const en = {
     errEmailLong: "That address is too long to be real.",
     errEmailShape: "That address is missing something.",
     errDetailShort: "A sentence or two about the data, at minimum.",
+    /**
+     * Function-valued rather than a plain string: it interpolates the limit,
+     * so a bare dictionary lookup cannot hold it. The English render must stay
+     * byte-identical to the literal it replaced — see src/lib/enquiry.ts.
+     */
+    errDetailLong: (max: string) =>
+      `Keep it under ${max} characters — we will ask for the rest.`,
 
     /*
      * Beyond the strings above (which the plan enumerated), found on the
@@ -198,6 +247,22 @@ const de: typeof en = {
     "⌘K drücken, um alle Seiten, Leistungen und Artikel zu durchsuchen",
   returnToStart: "Zurück zum Anfang",
 
+  errorChip: "Unbehandelter Fehler",
+  errorHeading: "Etwas auf dieser Seite ist fehlgeschlagen.",
+  errorLede:
+    "Das liegt nicht an Ihnen, und ein erneuter Versuch an derselben Stelle behebt es nicht. Der Rest der Website ist davon nicht betroffen.",
+  errorBackToStart: "Zurück zum Anfang",
+  errorTellUs: "Sagen Sie uns, was Sie gerade taten",
+  errorNote:
+    "Wenn das wiederholt auftritt, ist der letzte Klick der entscheidende Hinweis — daraus lässt sich der Rest rekonstruieren.",
+
+  searchPlaceholder: "Leistungen, Arbeiten, Einblicke suchen…",
+  paletteNavigate: "Navigieren",
+  paletteOpen: "Öffnen",
+  closeCommandPalette: "Befehlspalette schließen",
+  commandPaletteLabel: "Quantum-Befehlspalette",
+  paletteSearchLabel: "Suche",
+
   nav: {
     "/services": "Leistungen",
     "/work": "Arbeiten",
@@ -206,6 +271,9 @@ const de: typeof en = {
     "/about": "Über uns",
     "/privacy": "Datenschutz",
     "/terms": "AGB",
+    "/process": "Ablauf",
+    "/faq": "Fragen",
+    "/contact": "Kontakt",
   },
 
   footerColumns: {
@@ -245,6 +313,8 @@ const de: typeof en = {
     errEmailLong: "Diese Adresse ist zu lang, um echt zu sein.",
     errEmailShape: "Dieser Adresse fehlt etwas.",
     errDetailShort: "Mindestens ein, zwei Sätze über die Daten.",
+    errDetailLong: (max: string) =>
+      `Beschränken Sie sich auf höchstens ${max} Zeichen — wir fragen nach dem Rest.`,
 
     intakeEmpty: "Noch nichts ausgewählt — wählen Sie oben eine Phase aus.",
     letsGo: "Los geht's",
@@ -290,6 +360,22 @@ const fr: typeof en = {
     "appuyez sur ⌘K pour chercher dans toutes les pages, services et articles",
   returnToStart: "Retour à l'accueil",
 
+  errorChip: "Erreur non gérée",
+  errorHeading: "Quelque chose a échoué sur cette page.",
+  errorLede:
+    "Ce n'est pas de votre fait, et refaire une tentative au même endroit n'y changera rien. Le reste du site n'est pas concerné.",
+  errorBackToStart: "Retour au début",
+  errorTellUs: "Dites-nous ce que vous faisiez",
+  errorNote:
+    "Si cela se reproduit, la dernière chose sur laquelle vous avez cliqué est l'indice utile — nous pouvons reconstituer le reste à partir de là.",
+
+  searchPlaceholder: "Rechercher services, réalisations, analyses…",
+  paletteNavigate: "Naviguer",
+  paletteOpen: "Ouvrir",
+  closeCommandPalette: "Fermer la palette de commandes",
+  commandPaletteLabel: "Palette de commandes Quantum",
+  paletteSearchLabel: "Recherche",
+
   nav: {
     "/services": "Services",
     "/work": "Réalisations",
@@ -298,6 +384,9 @@ const fr: typeof en = {
     "/about": "À propos",
     "/privacy": "Confidentialité",
     "/terms": "Conditions",
+    "/process": "Démarche",
+    "/faq": "Questions",
+    "/contact": "Contact",
   },
 
   footerColumns: {
@@ -337,6 +426,8 @@ const fr: typeof en = {
     errEmailLong: "Cette adresse est trop longue pour être réelle.",
     errEmailShape: "Il manque quelque chose à cette adresse.",
     errDetailShort: "Une ou deux phrases sur les données, au minimum.",
+    errDetailLong: (max: string) =>
+      `Restez sous ${max} caractères — nous vous demanderons la suite.`,
 
     intakeEmpty:
       "Rien n'est encore sélectionné — choisissez une étape ci-dessus.",
