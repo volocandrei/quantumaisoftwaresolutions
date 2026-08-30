@@ -34,6 +34,8 @@ const en = {
   openMenu: "Open menu",
   closeMenu: "Close menu",
   menu: "Menu",
+  switchToLight: "Switch to light mode",
+  switchToDark: "Switch to dark mode",
 
   servicesRegion: "Services",
   alsoLabel: "Also",
@@ -99,6 +101,8 @@ const de: typeof en = {
   openMenu: "Menü öffnen",
   closeMenu: "Menü schließen",
   menu: "Menü",
+  switchToLight: "Zu hellem Modus wechseln",
+  switchToDark: "Zu dunklem Modus wechseln",
 
   servicesRegion: "Leistungen",
   alsoLabel: "Außerdem",
@@ -117,7 +121,7 @@ const de: typeof en = {
   notFoundLede:
     "Diese Adresse führt nirgendwohin. Der Link ist möglicherweise veraltet, oder die Adresse enthält einen Tippfehler.",
   notFoundTraceNoMatch: "Routentabelle: kein Treffer",
-  notFoundTraceFallback: "Rückfall: 404",
+  notFoundTraceFallback: "Fallback: 404",
   notFoundHint:
     "⌘K drücken, um alle Seiten, Leistungen und Artikel zu durchsuchen",
   returnToStart: "Zurück zum Anfang",
@@ -150,6 +154,8 @@ const fr: typeof en = {
   openMenu: "Ouvrir le menu",
   closeMenu: "Fermer le menu",
   menu: "Menu",
+  switchToLight: "Passer en mode clair",
+  switchToDark: "Passer en mode sombre",
 
   servicesRegion: "Services",
   alsoLabel: "Également",
