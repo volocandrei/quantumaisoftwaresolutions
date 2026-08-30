@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { SERVICE_GROUPS, servicesInGroup } from "../../data/services";
-import { t } from "../../i18n/chrome";
+import { navLabel, t } from "../../i18n/chrome";
 import { Arrow } from "../system/Primitives";
 
 /**
@@ -58,7 +58,7 @@ export default function MegaMenu({ onNavigate }: { onNavigate: () => void }) {
             AI Architecture
           </Link>
           <Link to="/faq" className="mega__item" onClick={onNavigate}>
-            Questions
+            {navLabel("/faq", "Questions")}
           </Link>
         </div>
 

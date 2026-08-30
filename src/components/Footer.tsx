@@ -80,7 +80,7 @@ export default function Footer() {
               </p>
               {col.items.map((item) => (
                 <Link key={item.to} to={item.to} className="foot__link">
-                  {item.label}
+                  {navLabel(item.to, item.label)}
                 </Link>
               ))}
             </div>
