@@ -46,13 +46,22 @@ import "./styles/chromatic.css";
 import "./styles/center.css";
 
 import App from "./App";
+import { basenameFor } from "./lib/locale";
+import { ACTIVE_LOCALE } from "./lib/activeLocale";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root element in index.html");
 
 createRoot(container).render(
   <StrictMode>
-    <BrowserRouter>
+    {/*
+      The locale is the basename, so every <Link to="/services"> in the app
+      resolves to /de/services under German without one of them being touched.
+      The alternative — a locale-aware link wrapper — would put the same rule in
+      eighty-nine call sites, where forgetting it once drops a visitor back into
+      English mid-session, silently.
+    */}
+    <BrowserRouter basename={basenameFor(ACTIVE_LOCALE)}>
       <App />
     </BrowserRouter>
   </StrictMode>,

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AGENTS } from "../../data/agents";
 import { ANTI_PATTERNS, BELIEFS } from "../../data/doctrine";
 import { PRIMARY_NAV } from "../../data/company";
+import { t } from "../../i18n/chrome";
 import { FAQS } from "../../data/faq";
 import { FLOWS } from "../../data/flows";
 import { TIERS } from "../../data/stack";
@@ -109,12 +110,12 @@ function buildIndex(): Command[] {
       to: "/services/ai-automation",
       terms: f.before,
     })),
-    ...TIERS.map((t) => ({
-      id: `tie:${t.id}`,
-      label: t.name,
+    ...TIERS.map((tier) => ({
+      id: `tie:${tier.id}`,
+      label: tier.name,
       kind: "Architecture tier",
       to: "/technology/ai-architecture",
-      terms: `${t.role} ${t.fails}`,
+      terms: `${tier.role} ${tier.fails}`,
     })),
     ...FAQS.map((f) => ({
       id: `faq:${f.id}`,
@@ -314,7 +315,7 @@ export default function CommandPalette({
       <button
         type="button"
         className="palette__scrim"
-        aria-label="Close command palette"
+        aria-label={t.closeCommandPalette}
         tabIndex={-1}
         onMouseDown={(e) => {
           // Only dismiss on a click that both starts and ends on the backdrop.
@@ -331,7 +332,7 @@ export default function CommandPalette({
         className="palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Quantum command"
+        aria-label={t.commandPaletteLabel}
         tabIndex={-1}
       >
         <div className="palette__head">
@@ -344,10 +345,10 @@ export default function CommandPalette({
           <input
             ref={inputRef}
             className="palette__input"
-            placeholder="Search services, work, insights…"
+            placeholder={t.searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search"
+            aria-label={t.paletteSearchLabel}
             autoComplete="off"
             spellCheck={false}
           />
@@ -380,9 +381,9 @@ export default function CommandPalette({
 
         <div className="palette__foot">
           <span className="kbd">↑↓</span>
-          <span className="micro">Navigate</span>
+          <span className="micro">{t.paletteNavigate}</span>
           <span className="kbd">↵</span>
-          <span className="micro">Open</span>
+          <span className="micro">{t.paletteOpen}</span>
         </div>
       </div>
     </div>

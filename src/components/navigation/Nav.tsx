@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { PRIMARY_NAV } from "../../data/company";
+import { navLabel, t } from "../../i18n/chrome";
 import { useDockProximity } from "../../lib/useDockProximity";
 import { useNavState } from "../../lib/useScroll";
 import { Arrow } from "../system/Primitives";
@@ -137,11 +138,7 @@ export default function Nav({
             ", home" is appended rather than substituted, so the destination is
             still announced to a screen reader without displacing the name.
           */}
-          <Link
-            to="/"
-            className="mark"
-            aria-label="QuantumAI Software Solutions, home"
-          >
+          <Link to="/" className="mark" aria-label={t.homeLabel}>
             <span>
               Quantum<span className="mark__q">AI</span>
             </span>
@@ -154,7 +151,7 @@ export default function Nav({
             <span className="mark__sub">Software Solutions</span>
           </Link>
 
-          <nav className="nav__links" aria-label="Primary">
+          <nav className="nav__links" aria-label={t.primaryNav}>
             <NavLink
               to="/services"
               className="nav__link"
@@ -167,7 +164,7 @@ export default function Nav({
               }}
               onFocus={() => setMega(true)}
             >
-              Services
+              {navLabel("/services", "Services")}
             </NavLink>
 
             {PRIMARY_NAV.filter((n) => n.to !== "/services").map((item) => (
@@ -178,7 +175,7 @@ export default function Nav({
                 data-dock-item
                 onMouseEnter={scheduleClose}
               >
-                {item.label}
+                {navLabel(item.to, item.label)}
               </NavLink>
             ))}
           </nav>
@@ -189,12 +186,8 @@ export default function Nav({
               className="themetoggle"
               data-dock-item
               onClick={onToggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
-              }
-              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
+              title={theme === "dark" ? t.lightMode : t.darkMode}
             >
               {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>
@@ -204,14 +197,14 @@ export default function Nav({
               className="cmdkey"
               data-dock-item
               onClick={onOpenCommand}
-              aria-label="Open command palette"
+              aria-label={t.openCommandPalette}
             >
               <span className="cmdkey__q">Q</span>
               <span>⌘K</span>
             </button>
 
             <Link to="/contact" className="btn chroma btn--chromatic btn--sm">
-              Start a project
+              {t.startProject}
               <Arrow />
             </Link>
 
@@ -219,7 +212,7 @@ export default function Nav({
               type="button"
               className="nav__burger"
               aria-expanded={sheet}
-              aria-label={sheet ? "Close menu" : "Open menu"}
+              aria-label={sheet ? t.closeMenu : t.openMenu}
               onClick={() => setSheet((s) => !s)}
             >
               <span />

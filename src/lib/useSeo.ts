@@ -26,7 +26,9 @@ import { useLocation } from "react-router-dom";
 // Lives in its own module so scripts/prerender.mjs can read it without
 // importing React. Re-exported here because components already import it.
 export { SITE } from "./site";
-import { SITE } from "./site";
+import { ACTIVE_LOCALE } from "./activeLocale";
+import { LOCALE_TAGS, liveAlternates } from "./locale";
+import { SITE, canonicalUrl } from "./site";
 
 type Seo = {
   title: string;
@@ -71,9 +73,14 @@ export function useSeo({
       pathname === "/"
         ? `${SITE.short} — ${title}`
         : `${title} — ${SITE.short}`;
-    const url = `${SITE.origin}${pathname}`;
+    const url = canonicalUrl(pathname, ACTIVE_LOCALE);
 
     document.title = full;
+
+    // Correct in the prerendered bytes already; set here for `vite dev`, where
+    // no prerendered file exists, and for parity with everything else in this
+    // effect.
+    document.documentElement.lang = LOCALE_TAGS[ACTIVE_LOCALE];
 
     meta("name", "description", description);
     meta("property", "og:title", full);
@@ -94,6 +101,31 @@ export function useSeo({
       return l;
     }) as HTMLLinkElement;
     canonical.href = url;
+
+    /*
+     * hreflang.
+     *
+     * Rebuilt rather than patched, because the set is a set: a stale <link>
+     * left behind from the previous page advertises an alternate for a URL the
+     * visitor has left. The selector is deliberately narrow — [hreflang] — so
+     * it cannot take the RSS <link rel="alternate"> with it.
+     *
+     * Below two live locales this loop removes nothing and adds nothing, which
+     * is what keeps the head identical to the pre-locale one.
+     */
+    for (const stale of document.head.querySelectorAll(
+      'link[rel="alternate"][hreflang]',
+    )) {
+      stale.remove();
+    }
+
+    for (const alt of liveAlternates(pathname)) {
+      const link = document.createElement("link");
+      link.rel = "alternate";
+      link.hreflang = alt.hreflang;
+      link.href = `${SITE.origin}${alt.path}`;
+      document.head.appendChild(link);
+    }
 
     // Site-level graph on every page, plus whatever the page adds.
     const graph: Record<string, unknown>[] = [

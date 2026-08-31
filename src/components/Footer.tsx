@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 
 import { FOOTER_NAV, LEGAL_NAV, SOCIAL } from "../data/company";
+import { navLabel, t } from "../i18n/chrome";
 import { SITE } from "../lib/useSeo";
+import LocaleSwitch from "./navigation/LocaleSwitch";
 import { Arrow, Chip } from "./system/Primitives";
 
 /**
@@ -21,14 +23,15 @@ export default function Footer() {
       <div className="shell">
         <div className="foot__cta">
           <div>
-            <Chip>Next step</Chip>
+            <Chip>{t.nextStep}</Chip>
             <p className="foot__line" style={{ marginTop: "var(--s-5)" }}>
-              Tell us what your <span className="chroma-text">data</span>{" "}
-              actually looks like.
+              {t.closingLead}
+              <span className="chroma-text">{t.closingHighlight}</span>
+              {t.closingTail}
             </p>
           </div>
           <Link to="/contact" className="btn chroma btn--chromatic">
-            Start a project
+            {t.startProject}
             <Arrow />
           </Link>
         </div>
@@ -48,7 +51,7 @@ export default function Footer() {
                 marginTop: "var(--s-2)",
               }}
             >
-              Intelligent systems, software and automation.
+              {t.tagline}
             </p>
             <div
               style={{
@@ -72,10 +75,12 @@ export default function Footer() {
 
           {FOOTER_NAV.map((col) => (
             <div className="foot__col" key={col.title}>
-              <p className="meta meta--signal">{col.title}</p>
+              <p className="meta meta--signal">
+                {t.footerColumns[col.title] ?? col.title}
+              </p>
               {col.items.map((item) => (
                 <Link key={item.to} to={item.to} className="foot__link">
-                  {item.label}
+                  {navLabel(item.to, item.label)}
                 </Link>
               ))}
             </div>
@@ -89,11 +94,12 @@ export default function Footer() {
           <div className="foot__legal">
             {LEGAL_NAV.map((item) => (
               <Link key={item.to} to={item.to} className="micro">
-                {item.label}
+                {navLabel(item.to, item.label)}
               </Link>
             ))}
           </div>
-          <span className="micro">Press ⌘K anywhere</span>
+          <LocaleSwitch />
+          <span className="micro">{t.commandHint}</span>
         </div>
       </div>
     </footer>

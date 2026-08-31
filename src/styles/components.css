@@ -2731,3 +2731,24 @@ a.mesh__cell:hover,
   color: var(--color-primary-text);
   font-weight: 600;
 }
+
+/* The language switcher. Renders only when a second locale is live, so these
+   rules describe an element the site does not currently show. */
+.localeswitch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.localeswitch__current {
+  opacity: 0.5;
+}
+
+.localeswitch__link {
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.localeswitch__link:hover {
+  opacity: 0.7;
+}

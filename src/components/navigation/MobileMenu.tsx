@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { PRIMARY_NAV } from "../../data/company";
 import { SERVICE_GROUPS, servicesInGroup } from "../../data/services";
+import { navLabel, t } from "../../i18n/chrome";
 import { Arrow } from "../system/Primitives";
 
 /**
@@ -30,7 +31,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={t.menu}>
       <nav>
         {PRIMARY_NAV.map((item, i) => (
           <Link
@@ -39,7 +40,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
             className="sheet__link"
             onClick={onClose}
           >
-            <span>{item.label}</span>
+            <span>{navLabel(item.to, item.label)}</span>
             <span className="micro">{String(i + 1).padStart(2, "0")}</span>
           </Link>
         ))}
@@ -47,7 +48,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
 
       <div className="sheet__sub">
         <p className="meta meta--signal" style={{ marginBottom: "0.5rem" }}>
-          Services
+          {t.servicesRegion}
         </p>
         {SERVICE_GROUPS.map((group) => (
           <div key={group.id} style={{ marginBottom: "0.75rem" }}>
@@ -79,7 +80,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
           className="btn chroma btn--chromatic"
           onClick={onClose}
         >
-          Start a project
+          {t.startProject}
           <Arrow />
         </Link>
       </div>

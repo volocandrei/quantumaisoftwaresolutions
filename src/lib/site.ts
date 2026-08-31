@@ -23,6 +23,9 @@
  * exist. The optional-chain on `import.meta.env` is what makes that safe.
  */
 
+import { localePath } from "./locale.ts";
+import type { Locale } from "./locale.ts";
+
 function readEnv(key: string, fallback: string): string {
   // Vite (browser + dev server).
   const viteEnv = (import.meta as { env?: Record<string, string | undefined> })
@@ -164,3 +167,16 @@ export const CONTACT_IS_PLACEHOLDER = SITE.contactEmail === PLACEHOLDER_EMAIL;
  * than showing a submit button that does nothing.
  */
 export const FORM_ENABLED = SITE.formEndpoint.length > 0;
+
+/**
+ * The absolute, canonical URL of a page in a locale.
+ *
+ * Takes a path in any locale, so a caller cannot produce /de/de/services by
+ * passing something already prefixed. Lives here rather than in useSeo.ts
+ * because scripts/prerender.mjs needs the identical answer and cannot import
+ * React — and a canonical the crawler sees differing from the one the visitor
+ * sees is the exact failure this file's neighbours exist to prevent.
+ */
+export function canonicalUrl(path: string, locale: Locale): string {
+  return `${SITE.origin}${localePath(path, locale)}`;
+}

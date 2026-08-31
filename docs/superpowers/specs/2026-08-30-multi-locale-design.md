@@ -178,14 +178,21 @@ const en = {
   skipToContent: "Skip to content",
   loadingPage: "Loading page",
   // …
-} as const;
+};
 
-const de: typeof en = { /* … */ };
-const fr: typeof en = { /* … */ };
+const de: typeof en = {/* … */};
+const fr: typeof en = {/* … */};
 
 export const CHROME: Record<Locale, typeof en> = { en, de, fr };
 export const t = CHROME[ACTIVE_LOCALE];
 ```
+
+**Not `as const` on `en`.** It is the obvious thing to write there, and it
+inverts the mechanism: with it, `skipToContent` has the type "Skip to content"
+rather than `string`, so `const de: typeof en` would be required to say "Skip to
+content" in German too, and every translated line becomes a type error. Plain
+inference gives `string`, which is what makes `typeof en` a shape the other
+locales must fill rather than a value they must repeat.
 
 No dotted string keys. `Record<Locale, typeof en>` makes a missing German key a
 **compile error** rather than an empty string discovered in production, and
@@ -292,5 +299,7 @@ tests `routes.ts` rather than running the build.
 ## Launch checklist, for later
 
 When a locale's translations land: flip `LOCALE_STATUS`, run `npm run build`,
-confirm the sitemap grew by sixty-seven URLs, confirm `hreflang` appears on all
-three locales including `x-default`, and resubmit the sitemap.
+confirm the sitemap grew by sixty-five URLs — sixty-seven routes minus the two
+`noindex` legal stubs, which never entered the sitemap in any locale — confirm
+`hreflang` appears on all three locales including `x-default`, and resubmit
+the sitemap.

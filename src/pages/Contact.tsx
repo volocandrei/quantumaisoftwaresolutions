@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import Configurator from "../components/configurator/Configurator";
 import PageHero from "../components/system/PageHero";
 import { Arrow, SectionHead } from "../components/system/Primitives";
+import { t } from "../i18n/chrome";
 import {
   EMPTY_ENQUIRY,
   ENQUIRY_INTENTS,
@@ -101,8 +102,8 @@ export default function Contact() {
    */
   useEffect(() => {
     if (state === "sent") return;
-    const t = window.setTimeout(() => saveDraft(enquiry), 500);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => saveDraft(enquiry), 500);
+    return () => window.clearTimeout(timer);
   }, [enquiry, state]);
 
   const set = <K extends keyof Enquiry>(key: K, value: Enquiry[K]) => {
@@ -259,7 +260,7 @@ export default function Contact() {
         */}
         {!reachable && (
           <p className="form__notice" role="status">
-            <span className="meta meta--signal">Before you write</span>
+            <span className="meta meta--signal">{t.form.beforeYouWrite}</span>
             This form has no destination configured yet, so pressing send will
             not deliver anything. What you type is saved on this device for a
             day, so it is not wasted — but if this is time-sensitive, it is
@@ -270,7 +271,7 @@ export default function Contact() {
         <form className="form" onSubmit={handleSubmit} noValidate>
           <div className="field">
             <span className="field__label" id="intents">
-              Select everything that applies
+              {t.form.intentsLabel}
             </span>
             <div className="opts" role="group" aria-labelledby="intents">
               {ENQUIRY_INTENTS.map((intent) => (
@@ -296,7 +297,7 @@ export default function Contact() {
               <div className="split" style={{ gap: "var(--s-5)" }}>
                 <div className="field">
                   <label className="field__label" htmlFor="name">
-                    Name
+                    {t.form.name}
                   </label>
                   <input
                     id="name"
@@ -316,7 +317,7 @@ export default function Contact() {
 
                 <div className="field">
                   <label className="field__label" htmlFor="company">
-                    Company
+                    {t.form.company}
                   </label>
                   <input
                     id="company"
@@ -330,7 +331,7 @@ export default function Contact() {
 
               <div className="field">
                 <label className="field__label" htmlFor="email">
-                  Email
+                  {t.form.email}
                 </label>
                 <input
                   id="email"
@@ -352,7 +353,7 @@ export default function Contact() {
               <div className="split" style={{ gap: "var(--s-5)" }}>
                 <div className="field">
                   <label className="field__label" htmlFor="budget">
-                    Budget range
+                    {t.form.budget}
                   </label>
                   <select
                     id="budget"
@@ -360,7 +361,7 @@ export default function Contact() {
                     value={enquiry.budget}
                     onChange={(e) => set("budget", e.target.value)}
                   >
-                    <option value="">Select</option>
+                    <option value="">{t.form.selectPlaceholder}</option>
                     {BUDGETS.map((b) => (
                       <option key={b} value={b}>
                         {b}
@@ -371,7 +372,7 @@ export default function Contact() {
 
                 <div className="field">
                   <label className="field__label" htmlFor="timeline">
-                    Timeline
+                    {t.form.timeline}
                   </label>
                   <select
                     id="timeline"
@@ -379,10 +380,10 @@ export default function Contact() {
                     value={enquiry.timeline}
                     onChange={(e) => set("timeline", e.target.value)}
                   >
-                    <option value="">Select</option>
-                    {TIMELINES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
+                    <option value="">{t.form.selectPlaceholder}</option>
+                    {TIMELINES.map((timelineOption) => (
+                      <option key={timelineOption} value={timelineOption}>
+                        {timelineOption}
                       </option>
                     ))}
                   </select>
@@ -391,7 +392,7 @@ export default function Contact() {
 
               <div className="field">
                 <label className="field__label" htmlFor="detail">
-                  What does your data look like?
+                  {t.form.detail}
                 </label>
                 <textarea
                   id="detail"
@@ -420,10 +421,10 @@ export default function Contact() {
                       would be describing something else. An action keeps the
                       same name through the whole flow. */}
                   {state === "sending"
-                    ? "Sending"
+                    ? t.form.sending
                     : FORM_ENABLED
-                      ? "Send enquiry"
-                      : "Email this enquiry"}
+                      ? t.form.submit
+                      : t.form.submitByEmail}
                   <Arrow />
                 </button>
               </div>
@@ -455,11 +456,10 @@ export default function Contact() {
           </div>
 
           <p className="form__status" role="status" aria-live="polite">
-            {state === "sent" &&
-              "Sent. We reply within two working days, from an engineer."}
+            {state === "sent" && t.form.sent}
             {state === "failed" &&
               (CONTACT_IS_PLACEHOLDER ? (
-                "That did not send. Your answers are still in the form above — try again in a moment."
+                t.form.failed
               ) : (
                 <>
                   That did not send. Try again in a moment, or email us at{" "}
@@ -518,14 +518,14 @@ export default function Contact() {
                   "A written recommendation, or a straight no",
                   "Where there is something worth building, a fixed-scope assessment you own. Where there is not, we say so.",
                 ],
-              ].map(([t, b], i) => (
-                <li key={t}>
+              ].map(([title, body], i) => (
+                <li key={title}>
                   <span className="enquiry__n">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span>
-                    <strong>{t}</strong>
-                    <span>{b}</span>
+                    <strong>{title}</strong>
+                    <span>{body}</span>
                   </span>
                 </li>
               ))}

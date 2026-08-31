@@ -43,10 +43,23 @@ import { dirname, join } from "node:path";
 import { ALIASES, allRoutes, STATIC_SEO } from "../src/lib/routes.ts";
 import { INSIGHTS } from "../src/data/knowledge.ts";
 import { cardName } from "./lib/og-name.mjs";
+import { crumbsFor, segmentOf } from "./lib/segments.mjs";
+import {
+  DEFAULT_LOCALE,
+  LIVE_LOCALES,
+  LOCALES,
+  LOCALE_TAGS,
+  OG_LOCALES,
+  indexableRoutes,
+  isLive,
+  liveAlternates,
+  localePath,
+} from "../src/lib/locale.ts";
 import {
   CONTACT_IS_PLACEHOLDER,
   ORIGIN_IS_PLACEHOLDER,
   SITE,
+  canonicalUrl,
 } from "../src/lib/site.ts";
 
 const DIST = "dist";
@@ -68,51 +81,10 @@ function ld(value) {
   return JSON.stringify(value).replaceAll("</", "<\\/");
 }
 
-/**
- * Human-readable crumbs for a path.
- *
- * Derived from the URL rather than maintained by hand, so it cannot drift from
- * the route table. Segment titles come from STATIC_SEO where a page exists at
- * that level — `/technology` and `/ai` both do — and fall back to a
- * de-slugified label where one does not.
- *
- * A single-segment path gets no breadcrumb at all: a two-item trail of
- * "Home > About" is markup for no information.
- */
-function crumbsFor(path, title) {
-  if (path === "/") return null;
+// crumbsFor lives in ./lib/segments.mjs now — see src/__tests__/segments.test.ts.
 
-  const segments = path.split("/").filter(Boolean);
-  if (segments.length < 2) return null;
-
-  const items = [{ name: SITE.short, url: `${SITE.origin}/` }];
-  let walked = "";
-
-  for (const [i, segment] of segments.entries()) {
-    walked += `/${segment}`;
-    const last = i === segments.length - 1;
-    items.push({
-      name: last
-        ? title
-        : (STATIC_SEO[walked]?.title ??
-          segment.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase())),
-      url: `${SITE.origin}${walked}`,
-    });
-  }
-
-  return {
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
-}
-
-function headFor(path, seo) {
-  const url = `${SITE.origin}${path === "/" ? "/" : path}`;
+function headFor(path, seo, locale) {
+  const url = canonicalUrl(path, locale);
   const full =
     path === "/"
       ? `${SITE.short} — ${seo.title}`
@@ -161,7 +133,7 @@ function headFor(path, seo) {
   if (seo.schema) graph.push(seo.schema);
 
   // Breadcrumbs, where the path is deep enough for them to say anything.
-  const crumbs = crumbsFor(path, seo.title);
+  const crumbs = crumbsFor(path, seo.title, locale);
   if (crumbs) graph.push(crumbs);
 
   const tags = [
@@ -190,7 +162,7 @@ function headFor(path, seo) {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${attr(hasCard ? `${seo.title} — ${SITE.short}` : `${SITE.short} — ${SITE.tagline}`)}" />`,
-    `<meta property="og:locale" content="en_GB" />`,
+    `<meta property="og:locale" content="${attr(OG_LOCALES[locale])}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${attr(full)}" />`,
     `<meta name="twitter:description" content="${attr(seo.description)}" />`,
@@ -202,8 +174,27 @@ function headFor(path, seo) {
       `<meta property="article:section" content="${attr(seo.section)}" />`,
     );
   }
-  if (seo.noindex) {
+  // A draft locale is not for crawlers. The page is written and served — a
+  // reviewer needs to be able to open it — but it renders untranslated prose,
+  // which is duplicate content wearing another URL.
+  if (seo.noindex || !isLive(locale)) {
     tags.push(`<meta name="robots" content="noindex, follow" />`);
+  }
+
+  // hreflang says "this page and these others are the same page in different
+  // languages." A noindex page — /privacy, /terms, the 404 — is not indexed in
+  // any locale, so advertising alternates for it is a claim about pages nobody
+  // may list; and a draft locale's own page is not one to advertise itself
+  // FROM, even once a second locale is live and liveAlternates() has entries to
+  // offer — /fr/services should not carry hreflang while French is still a
+  // draft, even after German launches. Both checks are on the page currently
+  // being written, not on the alternate being emitted.
+  if (isLive(locale) && !seo.noindex) {
+    for (const alt of liveAlternates(path)) {
+      tags.push(
+        `<link rel="alternate" hreflang="${attr(alt.hreflang)}" href="${attr(`${SITE.origin}${alt.path}`)}" />`,
+      );
+    }
   }
 
   tags.push(
@@ -243,23 +234,44 @@ if (start === -1 || end === -1) {
 const before = shell.slice(0, start);
 const after = shell.slice(end + END.length);
 
+/**
+ * The shell's own <html lang>, per locale.
+ *
+ * `before` is everything up to the SEO marker, which includes the opening
+ * <html> tag from index.html. Rewriting it here is what puts the right language
+ * in the served bytes rather than leaving it to useSeo after hydration — which
+ * is too late for a crawler and for the browser's own text handling.
+ */
+function shellFor(locale) {
+  return before.replace(
+    '<html lang="en"',
+    `<html lang="${LOCALE_TAGS[locale]}"`,
+  );
+}
+
 const routes = allRoutes();
 let written = 0;
 
-for (const { path, seo } of routes) {
-  const html = `${before}${headFor(path, seo).trimStart()}${after}`;
-  const target =
-    path === "/" ? join(DIST, "index.html") : join(DIST, path, "index.html");
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, html);
-  written += 1;
+for (const locale of LOCALES) {
+  const head = shellFor(locale);
+
+  for (const { path, seo } of routes) {
+    const at = localePath(path, locale);
+    const html = `${head}${headFor(path, seo, locale).trimStart()}${after}`;
+    const target =
+      at === "/" ? join(DIST, "index.html") : join(DIST, at, "index.html");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, html);
+    written += 1;
+  }
 }
 
 // The 404 is written as a plain file rather than a directory, which is the
-// filename most static hosts look for when nothing matches.
+// filename most static hosts look for when nothing matches — and once, in the
+// default locale, because a static host serves a single root 404.html.
 writeFileSync(
   join(DIST, "404.html"),
-  `${before}${headFor("/404", STATIC_SEO["/404"]).trimStart()}${after}`,
+  `${shellFor(DEFAULT_LOCALE)}${headFor("/404", STATIC_SEO["/404"], DEFAULT_LOCALE).trimStart()}${after}`,
 );
 
 /* --- alias stubs -----------------------------------------------------------
@@ -293,7 +305,10 @@ for (const [from, to] of Object.entries(ALIASES)) {
 
 /* --- sitemap + robots ----------------------------------------------------- */
 
-const indexable = routes.filter(({ seo }) => !seo.noindex);
+/* Live locales only. A draft locale's files exist on disk so they can be
+   reviewed, and are offered to nobody — not to a crawler through the sitemap,
+   and not to an agent through llms.txt, which are the same judgement. */
+const indexable = indexableRoutes(routes, LIVE_LOCALES);
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemap.org/schemas/sitemap/0.9">'.replace(
@@ -420,9 +435,7 @@ const SEGMENT_ORDER = [
   ["contact", "Contact"],
 ];
 
-function segmentOf(path) {
-  return path === "/" ? "" : path.split("/")[1];
-}
+// segmentOf lives in ./lib/segments.mjs now — see src/__tests__/segments.test.ts.
 
 function buildLlmsTxt(entries) {
   const bySegment = new Map();

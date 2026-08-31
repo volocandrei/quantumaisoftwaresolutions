@@ -123,3 +123,51 @@ grep -m1 '<loc>' dist/sitemap.xml
 - **Ranking of any kind.** Nothing on this page is a claim about position,
   traffic or authority, and none should be added without a measurement behind
   it.
+
+---
+
+## Locales
+
+English lives at the root. German and French are already built and served at
+`/de` and `/fr` — prerendered, with their own `<html lang>` and their own
+canonical — but both ship `draft`: `noindex`, absent from `sitemap.xml`,
+`feed.xml` and `llms.txt`, and never named in an `hreflang` block. The
+reasoning is in `src/lib/locale.ts`; this is the mechanical checklist for
+turning one on once its content is ready.
+
+**Launching a locale is one field.** Flip its entry in `LOCALE_STATUS`
+(`src/lib/locale.ts`) from `"draft"` to `"live"`:
+
+```ts
+export const LOCALE_STATUS: Record<Locale, "live" | "draft"> = {
+  en: "live",
+  de: "live", // was "draft"
+  fr: "draft",
+};
+```
+
+Rebuild and check the two things that matter:
+
+```bash
+npm run build
+grep -c '<loc>' dist/sitemap.xml
+grep -c 'hreflang' dist/services/index.html
+```
+
+**The sitemap grew by exactly one locale's worth of URLs.** `indexableRoutes`
+adds every non-`noindex` route once per live locale, so the new `<loc>` count
+should be the old count with one more locale's routes added — not
+recalculated from scratch, and not off by the two `noindex` legal stubs, which
+stay excluded in every locale.
+
+**`hreflang` now appears on every live-locale page — one entry per live
+locale, plus `x-default`.** `liveAlternates` guarantees the same set comes
+back whichever locale's copy of a page it is asked from, and
+`src/__tests__/locale.test.ts` asserts that directly. A page whose `hreflang`
+block disagrees with its twin's is worse than no `hreflang` block at all: it
+tells a crawler the relationship is unconfirmed.
+
+Only once both checks pass: resubmit `sitemap.xml` to Search Console. Nothing
+about a `draft` locale should be submitted anywhere before this point — that
+invisibility is the entire point of the gate, and submitting early is the one
+mistake it exists to prevent.
